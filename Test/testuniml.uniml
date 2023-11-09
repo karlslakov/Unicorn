@@ -4,11 +4,17 @@
 
 component Test2Component {
 	Int Val1;
-	Int Val2;
+	TestEnum Val2;
 }
 
 component Test3Component {
 	Int Val1;
 	Int Val2;
 	Fix64 Val3;
+}
+
+enum TestEnum {
+	Stinky;
+	Guy;
+	Frog;
 }

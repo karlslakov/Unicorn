@@ -11,7 +11,8 @@ namespace SourceGen
         Component,
         Struct,
         IdType,
-        Asset
+        Asset,
+        Enum
     }
 
     public struct TypeDefinition
@@ -26,6 +27,7 @@ namespace SourceGen
     {
         Int,
         Fix64,
+        EnumValue,
         UserDefined
     }
     public struct FieldDefinition
@@ -40,6 +42,7 @@ namespace SourceGen
             {
                 case FieldType.Int: return "int";
                 case FieldType.Fix64: return "Fix64";
+                case FieldType.EnumValue: return Name;
                 case FieldType.UserDefined: return TypeName;
             }
             throw new Exception("Unknown field type");

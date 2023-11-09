@@ -6,7 +6,6 @@ namespace SourceGen
     {
         private string _fileName;
         private string _text;
-        private StringBuilder _out;
         private Manager _manager;
 
         private int _index;
@@ -18,9 +17,8 @@ namespace SourceGen
             get { return _text.Length; }
         }
 
-        public FileParser(StringBuilder output, Manager manager)
+        public FileParser(Manager manager)
         {
-            _out = output;
             _manager = manager;
         }
 
@@ -107,6 +105,9 @@ namespace SourceGen
                     case "asset":
                         ParseAsset();
                         break;
+                    case "enum":
+                        ParseEnum();
+                        break;
                     default:
                         throw new Exception(string.Format("Failed to recognize word {0}", word));
 
@@ -173,71 +174,6 @@ namespace SourceGen
                 Type = DefinitionType.Component,
                 Options = options
             });
-
-            _out.AppendLine($@"    public unsafe partial struct {name} : IComponent");
-            _out.AppendLine("    {");
-
-            foreach (FieldDefinition field in fields)
-            {
-                _out.AppendLine($@"        public {field.GetFieldCS()} {field.Name};");
-            }
-
-            _out.AppendLine($@"        public void Serialize(ISerializer serializer)");
-            _out.AppendLine("        {");
-            foreach (FieldDefinition field in fields)
-            {
-                if (field.Type == FieldType.UserDefined)
-                {
-                    _out.AppendLine($@"            {field.Name}.Serialize(serializer);");
-                    continue;
-                }
-
-                _out.AppendLine($@"            serializer.Serialize(ref {field.Name});");
-            }
-            _out.AppendLine("        }");
-
-            _out.AppendLine("    }");
-
-            if (options.HasBlueprint)
-            {
-                string componentFieldName = Utils.ToPrivateFieldName(name);
-                _out.AppendLine($@"    public partial class {name}Blueprint : IBlueprintSchema
-    {{
-        private {name} {componentFieldName};
-    
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
-        {{");
-                foreach (FieldDefinition field in fields)
-                {
-                    _out.AppendLine(GetJsonParsingStatementFor($"            {componentFieldName}", "json", field));
-                }
-                _out.AppendLine($@"        }}
-        public void ApplyToEntity(Entity entity)
-        {{
-            entity.AddComponent({componentFieldName});
-        }}
-    }}");
-            }
-        }
-
-        public string GetJsonParsingStatementFor(string basepath, string elementName, FieldDefinition field)
-        {
-            string getProperty = $"{elementName}.GetProperty(\"{Utils.ToSnakeCase(field.Name)}\")";
-            switch (field.Type)
-            {
-                case FieldType.Int:
-                    return $"{basepath}.{field.Name} = {getProperty}.GetInt32();";
-                case FieldType.Fix64:
-                    return $"{basepath}.{field.Name} = (Fix64){getProperty}.GetDecimal();";
-                case FieldType.UserDefined:
-                    if (field.TypeName == "StringID")
-                    {
-                        return $"{basepath}.{field.Name} = stringRegistry.GetId({getProperty}.GetString());";
-                    }
-                    return "";
-                default:
-                    throw new Exception();
-            }
         }
 
         public void ParseIdType()
@@ -248,54 +184,6 @@ namespace SourceGen
             string name = ProgressWord();
             ProgressSpecific(';');
             _manager.Definitions.Add(name, new TypeDefinition { Fields = null, Name = name, Type = DefinitionType.IdType });
-
-            _out.AppendLine($@"    public partial struct {name} : IEquatable<{name}>, ISerializable");
-            _out.AppendLine(@"    {");
-            _out.AppendLine($@"        public static readonly {name} None = default;");
-            _out.AppendLine(@"        public uint Id;");
-            _out.AppendLine($@"        public {name}(uint id)");
-            _out.AppendLine(@"        {
-            Id = id;
-        }");
-            _out.AppendLine($@"        public {name} Next()");
-            _out.AppendLine(@"        {");
-            _out.AppendLine($@"            return new {name}(Id + 1);");
-            _out.AppendLine(@"        }");
-            _out.AppendLine($@"        public bool HasValue()");
-            _out.AppendLine(@"        {");
-            _out.AppendLine($@"            return Id != 0;");
-            _out.AppendLine(@"        }");
-            _out.AppendLine($@"        public bool Equals({name} other)
-        {{
-            return Id == other.Id;
-        }}
-
-        public override bool Equals(object obj)
-        {{
-            if (obj is not {name} other) return false;
-            return Equals(other);
-        }}
-
-        public override int GetHashCode()
-        {{
-            return Id.GetHashCode();
-        }}
-
-        public void Serialize(ISerializer serializer)
-        {{
-            serializer.Serialize(ref Id);
-        }}
-
-        public static bool operator ==({name} left, {name} right)
-        {{
-            return left.Id == right.Id;
-        }}
-
-        public static bool operator !=({name} left, {name} right)
-        {{
-            return left.Id != right.Id;
-        }}");
-            _out.AppendLine(@"    }");
         }
 
         public void ParseAsset()
@@ -306,17 +194,34 @@ namespace SourceGen
             string name = ProgressWord();
             ProgressSpecific(';');
             _manager.Definitions.Add(name, new TypeDefinition { Fields = null, Name = name, Type = DefinitionType.Asset });
+        }
 
-            _out.AppendLine($@"    public class {name}AssetBase : IAsset
-    {{
-        public StringID AssetNameID {{ get; set; }}
-        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
-        {{
-        }}
-    }}
-    public unsafe partial class {name} : {name}AssetBase
-    {{
-    }}");
+        public void ParseEnum()
+        {
+            Try(ProgressWhiteSpace(), "Expected enum name");
+            Try(char.IsLetter(Peek()), "Enum name must start with letter");
+
+            string name = ProgressWord();
+
+            Try(ProgressWhiteSpace(), "Expected enum definition");
+            Try(ProgressSpecific('{'), "Expected enum definition");
+
+            List<FieldDefinition> fields = new List<FieldDefinition>();
+            while (ProgressWhiteSpace())
+            {
+                if (Peek() == '}')
+                {
+                    _index++;
+                    break;
+                }
+
+                string entryName = ProgressWord();
+
+                ProgressSpecific(';');
+
+                fields.Add(new FieldDefinition { Name = entryName, Type = FieldType.EnumValue, TypeName = null });
+            }
+            _manager.Definitions.Add(name, new TypeDefinition { Fields = fields.ToArray(), Name = name, Type = DefinitionType.Enum });
         }
     }
 }

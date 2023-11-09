@@ -18,19 +18,21 @@ namespace SourceGen
             StringBuilder builder = new StringBuilder();
             _namespace = codenamespace;
             builder.AppendLine($@"using Unicorn;
+using System;
 using System.Text.Json;
 
 namespace {codenamespace}");
             builder.AppendLine("{");
 
-            FileParser parser = new FileParser(builder, this);
+            FileParser parser = new FileParser(this);
             foreach (string file in Directory.EnumerateFiles(path, "*.uniml", SearchOption.AllDirectories))
             {
                 string text = File.ReadAllText(file);
                 parser.ParseAll(text, file);
             }
 
-            CreateUnicornInitializer(builder);
+            Generator generator = new Generator(this, builder);
+            generator.GenerateAll();
 
             builder.AppendLine("}");
 
@@ -43,41 +45,5 @@ namespace {codenamespace}");
             return 0;
         }
 
-        private void CreateUnicornInitializer(StringBuilder output)
-        {
-            output.AppendLine(@"    public static class UnicornInitializer");
-            output.AppendLine(@"    {");
-            output.AppendLine($@"        public static void Init()");
-            output.AppendLine(@"        {");
-            output.AppendLine(@"            int index = ComponentId.NumComponents;");
-            foreach (TypeDefinition typeDefinition in Definitions.Values)
-            {
-                if (typeDefinition.Type == DefinitionType.Component)
-                {
-                    output.AppendLine($@"            ComponentId<{typeDefinition.Name}>.Initialize(index++);");
-                }
-            }
-            output.AppendLine($@"            RegisterFactories();
-        }}
-
-        private static void RegisterFactories()
-        {{");
-            foreach (TypeDefinition typeDefinition in Definitions.Values)
-            {
-                if (typeDefinition.Type == DefinitionType.Component)
-                {
-                    if (typeDefinition.Options.HasBlueprint)
-                    {
-                        output.AppendLine($@"            BlueprintSchemaFactories.AddFactory(""{Utils.GetComponentJsonKey(typeDefinition.Name)}"", () => new {typeDefinition.Name}Blueprint());");
-                    }
-                }
-                else if (typeDefinition.Type == DefinitionType.Asset)
-                {
-                    output.AppendLine($@"            AssetFactories.AddFactory(""{Utils.ToSnakeCase(typeDefinition.Name)}"", () => new {typeDefinition.Name}());");
-                }
-            }
-            output.AppendLine(@"        }");
-            output.AppendLine(@"    }");
-        }
     }
 }

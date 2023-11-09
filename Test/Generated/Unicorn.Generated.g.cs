@@ -1,4 +1,5 @@
 using Unicorn;
+using System;
 using System.Text.Json;
 
 namespace Test
@@ -27,11 +28,11 @@ namespace Test
     public unsafe partial struct Test2Component : IComponent
     {
         public int Val1;
-        public int Val2;
+        public TestEnum Val2;
         public void Serialize(ISerializer serializer)
         {
             serializer.Serialize(ref Val1);
-            serializer.Serialize(ref Val2);
+            Val2.Serialize(serializer);
         }
     }
     public partial class Test2ComponentBlueprint : IBlueprintSchema
@@ -41,7 +42,7 @@ namespace Test
         public void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _test2Component.Val1 = json.GetProperty("val1").GetInt32();
-            _test2Component.Val2 = json.GetProperty("val2").GetInt32();
+            _test2Component.Val2 = Enum.Parse<TestEnum>(json.GetProperty("val2").GetString());
         }
         public void ApplyToEntity(Entity entity)
         {
@@ -73,6 +74,21 @@ namespace Test
         public void ApplyToEntity(Entity entity)
         {
             entity.AddComponent(_test3Component);
+        }
+    }
+    public enum TestEnum
+    {
+        Stinky,
+        Guy,
+        Frog,
+    }
+    public static class TestEnumSerializerExtensions
+    {
+        public static void Serialize(ref this TestEnum val, ISerializer serializer)
+        {
+            int x = (int)val;
+            serializer.Serialize(ref x);
+            val = (TestEnum)x;
         }
     }
     public static class UnicornInitializer
