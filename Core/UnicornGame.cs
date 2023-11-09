@@ -24,10 +24,12 @@ namespace Unicorn
             _systems = new SystemsContainer();
             _stringRegistry = new StringRegistry();
             _assetDatabase = new AssetDatabase();
+            _timeService = new TimeService();
 
             _dependencies.RegisterDependency(_registry);
             _dependencies.RegisterDependency(_stringRegistry);
             _dependencies.RegisterDependency(_assetDatabase);
+            _dependencies.RegisterDependency(_timeService);
 
             if (!_staticInitializersCalled)
             {

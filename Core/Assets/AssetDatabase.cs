@@ -13,5 +13,10 @@
         {
             _assets.Add(name, asset);
         }
+
+        public T GetAsset<T>(StringID name) where T : class, IAsset
+        {
+            return _assets[name] as T;
+        }
     }
 }
