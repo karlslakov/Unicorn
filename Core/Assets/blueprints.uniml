@@ -1,0 +1,7 @@
+﻿asset EntityBlueprint;
+
+component BlueprintComponent [
+	hasBlueprint: false;
+] {
+	StringID BlueprintName;
+}

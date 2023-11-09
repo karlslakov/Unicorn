@@ -1,0 +1,154 @@
+﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace Unicorn
+{
+    public unsafe class EntityRegistry : IDisposable
+    {
+        internal List<ISparseSet> _componentPools;
+        private SparseSet<EntityId> _entities;
+        internal unsafe ComponentSet* _componentSets;
+
+        private ushort _nextEntity;
+        private Stack<EntityId> _deletedEntities;
+
+        public EntityRegistry(int maxEntities)
+        {
+            _entities = new SparseSet<EntityId>(maxEntities);
+            _componentSets = (ComponentSet*)Marshal.AllocHGlobal(sizeof(ComponentSet) * maxEntities);
+
+            _nextEntity = 0;
+            _deletedEntities = new Stack<EntityId>();
+
+            _componentPools = new List<ISparseSet>(ComponentId.NumComponents);
+
+            for (int i = 0; i < ComponentId.NumComponents; i++)
+            {
+                Type genericType = typeof(SparseSet<>);
+                Type componentType = ComponentId.GetType(i);
+                Type specificType = genericType.MakeGenericType(componentType);
+
+                ISparseSet sparseSet = (ISparseSet)Activator.CreateInstance(specificType, 100);
+                _componentPools.Add(sparseSet);
+            }
+
+        }
+
+        public EntityId CreateEntity()
+        {
+            if (_deletedEntities.Count > 0)
+            {
+                EntityId entityId = _deletedEntities.Pop();
+                entityId.Version++;
+                _entities.Add(entityId.Id, entityId);
+                return entityId;
+            }
+
+            EntityId newId = new EntityId(_nextEntity, 1);
+            _nextEntity++;
+            _entities.Add(newId.Id, newId);
+            return newId;
+        }
+
+        internal EntityId FindEntity(ushort id)
+        {
+            if (!_entities.TryGet(id, out EntityId entityId))
+            {
+                Debug.Fail(string.Format("Cannot find entity with id {0}", id));
+            }
+            return entityId;
+        }
+
+        public bool Exists(EntityId entity)
+        {
+            if (!entity.HasValue()) return false;
+            if (_entities.TryGet(entity.Id, out var existing))
+            {
+                return existing.Version == entity.Version;
+            }
+            return false;
+        }
+
+        public void AddComponent<T>(EntityId entity, in T component = default) where T : unmanaged, IComponent
+        {
+            SparseSet<T> pool = (SparseSet<T>)_componentPools[ComponentId<T>.Id];
+            pool.Add(entity.Id, component);
+            (_componentSets + entity.Id)->Add<T>();
+        }
+
+        public bool HasComponent<T>(EntityId entity) where T : unmanaged, IComponent
+        {
+            return (_componentSets + entity.Id)->Contains<T>();
+        }
+
+        public T GetComponent<T>(EntityId entity) where T : unmanaged, IComponent
+        {
+            Debug.Assert(Exists(entity));
+            Debug.Assert(HasComponent<T>(entity));
+
+            SparseSet<T> pool = (SparseSet<T>)_componentPools[ComponentId<T>.Id];
+            return pool.Get(entity.Id);
+        }
+
+        public unsafe T* GetComponentPtr<T>(EntityId entity) where T : unmanaged, IComponent
+        {
+            Debug.Assert(Exists(entity));
+            Debug.Assert(HasComponent<T>(entity));
+
+            SparseSet<T> pool = (SparseSet<T>)_componentPools[ComponentId<T>.Id];
+            return pool.GetPtr(entity.Id);
+        }
+
+        public void RemoveComponent<T>(EntityId entity) where T: unmanaged, IComponent
+        {
+            Debug.Assert(Exists(entity));
+
+            SparseSet<T> pool = (SparseSet<T>)_componentPools[ComponentId<T>.Id];
+            pool.Remove(entity.Id);
+            (_componentSets + entity.Id)->Remove(entity.Id);
+        }
+
+        public int Size<T>() where T : unmanaged, IComponent
+        {
+            return _componentPools[ComponentId<T>.Id].Size;
+        }
+
+        public void Destroy(EntityId entity)
+        {
+            Debug.Assert(Exists(entity));
+
+            foreach (var pool in _componentPools)
+            {
+                pool.Remove(entity.Id);
+            }
+
+            _entities.Remove(entity.Id);
+            (_componentSets + entity.Id)->Clear();
+            _deletedEntities.Push(entity);
+        }
+
+        public View<T1> View<T1>(ComponentSet exclude = default, ComponentSet any = default) where T1 : unmanaged, IComponent
+        {
+            return new View<T1>(this, exclude, any);
+        }
+        public View<T1, T2> View<T1, T2>(ComponentSet exclude = default, ComponentSet any = default) where T1 : unmanaged, IComponent where T2 : unmanaged, IComponent
+        {
+            return new View<T1, T2>(this, exclude, any);
+        }
+
+        public void Dispose()
+        {
+            Marshal.FreeHGlobal((IntPtr)_componentSets);
+            foreach (ISparseSet ss in _componentPools)
+            {
+                ss.Dispose();
+            }
+            _componentPools.Clear();
+            _entities.Dispose();
+            _entities = null;
+            _componentPools = null;
+            _deletedEntities.Clear();
+            _deletedEntities = null;
+        }
+    }
+}

@@ -1,0 +1,14 @@
+﻿component TestComponent {
+	Int Value;
+}
+
+component Test2Component {
+	Int Val1;
+	Int Val2;
+}
+
+component Test3Component {
+	Int Val1;
+	Int Val2;
+	Int Val3;
+}
