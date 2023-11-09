@@ -39,7 +39,7 @@ namespace Unicorn
 
                 foreach (Type type in initializers)
                 {
-                    MethodInfo? init = type.GetMethod("Init", BindingFlags.Static);
+                    MethodInfo? init = type.GetMethod("Init", BindingFlags.Static | BindingFlags.Public);
                     init?.Invoke(null, null);
                 }
                 _staticInitializersCalled = true;
