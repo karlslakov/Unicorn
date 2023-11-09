@@ -307,6 +307,7 @@ namespace SourceGen
 
             _out.AppendLine($@"    public class {name}AssetBase : IAsset
     {{
+        public StringID AssetNameID {{ get; set; }}
         public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {{
         }}

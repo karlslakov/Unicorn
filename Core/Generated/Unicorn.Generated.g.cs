@@ -52,6 +52,7 @@ namespace Unicorn
     }
     public class EntityBlueprintAssetBase : IAsset
     {
+        public StringID AssetNameID { get; set; }
         public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
         }

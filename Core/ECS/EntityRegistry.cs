@@ -59,6 +59,11 @@ namespace Unicorn
             return entityId;
         }
 
+        public Entity Get(EntityId entity)
+        {
+            return new Entity(entity, this);
+        }
+
         public bool Exists(EntityId entity)
         {
             if (!entity.HasValue()) return false;

@@ -13,12 +13,14 @@ namespace Unicorn
                 JsonElement jsonElement = jsonDocument.RootElement;
 
                 string name = jsonElement.GetProperty("name").GetString();
+                StringID nameID = stringRegistry.GetId(name);
                 string assetType = jsonElement.GetProperty("asset_type").GetString();
 
                 IAsset asset = AssetFactories.CreateAsset(assetType);
+                asset.AssetNameID = nameID;
                 asset.Parse(jsonElement, stringRegistry);
 
-                assetDatabase.AddAsset(stringRegistry.GetId(name), asset);
+                assetDatabase.AddAsset(nameID, asset);
             }
         }
     }

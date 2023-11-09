@@ -4,6 +4,7 @@ namespace Unicorn
 {
     public interface IAsset
     {
-        void Parse(JsonElement json, StringRegistry stringRegistry);
+        public StringID AssetNameID { get; set; }
+        public abstract void Parse(JsonElement json, StringRegistry stringRegistry);
     }
 }
