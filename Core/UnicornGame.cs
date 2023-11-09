@@ -15,6 +15,7 @@ namespace Unicorn
         private SystemsContainer _systems;
         private StringRegistry _stringRegistry;
         private AssetDatabase _assetDatabase;
+        private TimeService _timeService;
 
         public UnicornGame(UnicornSettings settings)
         {
@@ -70,9 +71,10 @@ namespace Unicorn
             _dependencies.RegisterDependency(system);
         }
 
-        public void Tick(float deltatime)
+        public void Tick(Fix64 deltatime)
         {
-
+            _timeService.DeltaTime = deltatime;
+            _systems.Tick();
         }
 
     }
