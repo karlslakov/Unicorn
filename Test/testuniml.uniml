@@ -10,5 +10,5 @@ component Test2Component {
 component Test3Component {
 	Int Val1;
 	Int Val2;
-	Int Val3;
+	Fix64 Val3;
 }

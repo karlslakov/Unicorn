@@ -25,6 +25,7 @@ namespace SourceGen
     public enum FieldType
     {
         Int,
+        Fix64,
         UserDefined
     }
     public struct FieldDefinition
@@ -38,6 +39,7 @@ namespace SourceGen
             switch (Type)
             {
                 case FieldType.Int: return "int";
+                case FieldType.Fix64: return "Fix64";
                 case FieldType.UserDefined: return TypeName;
             }
             throw new Exception("Unknown field type");

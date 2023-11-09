@@ -1107,6 +1107,13 @@ namespace Unicorn
                 return false;
             output = (Fix64)decimalValue;
             return true;
-        } 
+        }
+
+        public static Fix64 Parse(string value)
+        {
+            if (!TryParse(value, out Fix64 output))
+                throw new Exception(string.Format("Failed to parse string {0} as Fix64", value));
+            return output;
+        }
     }
 }

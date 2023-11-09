@@ -52,7 +52,7 @@ namespace Test
     {
         public int Val1;
         public int Val2;
-        public int Val3;
+        public Fix64 Val3;
         public void Serialize(ISerializer serializer)
         {
             serializer.Serialize(ref Val1);
@@ -68,7 +68,7 @@ namespace Test
         {
             _test3Component.Val1 = json.GetProperty("val1").GetInt32();
             _test3Component.Val2 = json.GetProperty("val2").GetInt32();
-            _test3Component.Val3 = json.GetProperty("val3").GetInt32();
+            _test3Component.Val3 = (Fix64)json.GetProperty("val3").GetDecimal();
         }
         public void ApplyToEntity(Entity entity)
         {

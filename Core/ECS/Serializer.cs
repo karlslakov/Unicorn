@@ -22,6 +22,7 @@ namespace Unicorn
         void Serialize(ref bool value);
         void Serialize(ref string value);
         void Serialize(ref byte value);
+        void Serialize(ref Fix64 value);
     }
     public class WriteSerializer : ISerializer
     {
@@ -65,6 +66,11 @@ namespace Unicorn
         public void Serialize(ref byte value)
         {
             _writer.Write(value);
+        }
+
+        public void Serialize(ref Fix64 value)
+        {
+            value.Serialize(this);
         }
     }
     public class ReadSerializer : ISerializer
@@ -110,6 +116,10 @@ namespace Unicorn
         public void Serialize(ref byte value)
         {
             value = _reader.ReadByte();
+        }
+        public void Serialize(ref Fix64 value)
+        {
+            value.Serialize(this);
         }
     }
 }
