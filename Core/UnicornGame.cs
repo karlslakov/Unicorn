@@ -1,0 +1,79 @@
+﻿using System.Reflection;
+
+namespace Unicorn
+{
+    public struct UnicornSettings
+    {
+        public int MaxEntities;
+    }
+    public class UnicornGame
+    {
+        private static bool _staticInitializersCalled = false;
+
+        private EntityRegistry _registry;
+        private DependencyInjector _dependencies;
+        private SystemsContainer _systems;
+        private StringRegistry _stringRegistry;
+        private AssetDatabase _assetDatabase;
+
+        public UnicornGame(UnicornSettings settings)
+        {
+            _registry = new EntityRegistry(settings.MaxEntities);
+            _dependencies = new DependencyInjector();
+            _systems = new SystemsContainer();
+            _stringRegistry = new StringRegistry();
+            _assetDatabase = new AssetDatabase();
+
+            _dependencies.RegisterDependency(_registry);
+            _dependencies.RegisterDependency(_stringRegistry);
+            _dependencies.RegisterDependency(_assetDatabase);
+
+            if (!_staticInitializersCalled)
+            {
+                Type[] initializers = AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(x => x.GetTypes())
+                .Where(x => x.Name == "UnicornInitializer").ToArray();
+
+                foreach (Type type in initializers)
+                {
+                    MethodInfo? init = type.GetMethod("Init", BindingFlags.Static);
+                    init?.Invoke(null, null);
+                }
+                _staticInitializersCalled = true;
+            }
+        }
+
+        public void Initialize()
+        {
+            _dependencies.Connect();
+
+            _dependencies.Init();
+
+            _systems.Setup();
+
+            _dependencies.LateInit();
+        }
+
+        public void LoadData(string path)
+        {
+            DataParser.LoadAll(path, _assetDatabase, _stringRegistry);
+        }
+
+        public void RegisterDependency<T>(T dep)
+        {
+            _dependencies.RegisterDependency(dep);
+        }
+
+        public void RegisterSystem<T>(T system) where T : SystemBase
+        {
+            _systems.RegisterSystem(system);
+            _dependencies.RegisterDependency(system);
+        }
+
+        public void Tick(float deltatime)
+        {
+
+        }
+
+    }
+}
