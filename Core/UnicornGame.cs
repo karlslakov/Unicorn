@@ -19,18 +19,6 @@ namespace Unicorn
 
         public UnicornGame(UnicornSettings settings)
         {
-            _registry = new EntityRegistry(settings.MaxEntities);
-            _dependencies = new DependencyInjector();
-            _systems = new SystemsContainer();
-            _stringRegistry = new StringRegistry();
-            _assetDatabase = new AssetDatabase();
-            _timeService = new TimeService();
-
-            _dependencies.RegisterDependency(_registry);
-            _dependencies.RegisterDependency(_stringRegistry);
-            _dependencies.RegisterDependency(_assetDatabase);
-            _dependencies.RegisterDependency(_timeService);
-
             if (!_staticInitializersCalled)
             {
                 Type[] initializers = AppDomain.CurrentDomain.GetAssemblies()
@@ -44,6 +32,18 @@ namespace Unicorn
                 }
                 _staticInitializersCalled = true;
             }
+
+            _registry = new EntityRegistry(settings.MaxEntities);
+            _dependencies = new DependencyInjector();
+            _systems = new SystemsContainer();
+            _stringRegistry = new StringRegistry();
+            _assetDatabase = new AssetDatabase();
+            _timeService = new TimeService();
+
+            _dependencies.RegisterDependency(_registry);
+            _dependencies.RegisterDependency(_stringRegistry);
+            _dependencies.RegisterDependency(_assetDatabase);
+            _dependencies.RegisterDependency(_timeService);
         }
 
         public void Initialize()
