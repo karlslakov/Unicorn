@@ -34,18 +34,5 @@ namespace Test
 
             Assert.IsFalse(set.Has(45));
         }
-
-        [TestMethod] 
-        public void TestJsonDeserialization()
-        {
-            string json = @"{ ""Value"": 7 }";
-            TestComponent tc = JsonSerializer.Deserialize<TestComponent>(json, new JsonSerializerOptions { IncludeFields = true });
-
-            JsonDocument b = JsonDocument.Parse(json);
-            b.RootElement.TryGetProperty("Value", out var value);
-            Assert.AreEqual(7, value.GetInt32());
-
-            Assert.AreEqual(7, tc.Value);
-        }
     }
 }

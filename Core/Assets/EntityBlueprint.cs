@@ -19,7 +19,7 @@ namespace Unicorn
             {
                 schema.ApplyToEntity(entity);
             }
-            entity.AddComponent(new BlueprintComponent { BlueprintName = AssetNameID });
+            entity.Add(new BlueprintComponent { BlueprintName = AssetNameID });
             return entity;
         }
 

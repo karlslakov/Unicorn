@@ -22,7 +22,7 @@ namespace Test
         }
         public void ApplyToEntity(Entity entity)
         {
-            entity.AddComponent(_testComponent);
+            entity.Add(_testComponent);
         }
     }
     public unsafe partial struct Test2Component : IComponent
@@ -46,7 +46,7 @@ namespace Test
         }
         public void ApplyToEntity(Entity entity)
         {
-            entity.AddComponent(_test2Component);
+            entity.Add(_test2Component);
         }
     }
     public unsafe partial struct Test3Component : IComponent
@@ -73,7 +73,7 @@ namespace Test
         }
         public void ApplyToEntity(Entity entity)
         {
-            entity.AddComponent(_test3Component);
+            entity.Add(_test3Component);
         }
     }
     public enum TestEnum
@@ -91,6 +91,61 @@ namespace Test
             val = (TestEnum)x;
         }
     }
+    public unsafe partial struct TestStruct
+    {
+        public int MyValue;
+        public TestEnum MyOtherValue;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref MyValue);
+            MyOtherValue.Serialize(serializer);
+        }
+        public static TestStruct FromJson(JsonElement json, StringRegistry stringRegistry)
+        {
+            TestStruct value;
+            value.MyValue = json.GetProperty("my_value").GetInt32();
+            value.MyOtherValue = Enum.Parse<TestEnum>(json.GetProperty("my_other_value").GetString());
+            return value;
+}
+    }
+    public unsafe partial struct TestStruct2
+    {
+        public int Potato;
+        public TestStruct OtherStruct;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref Potato);
+            OtherStruct.Serialize(serializer);
+        }
+        public static TestStruct2 FromJson(JsonElement json, StringRegistry stringRegistry)
+        {
+            TestStruct2 value;
+            value.Potato = json.GetProperty("potato").GetInt32();
+            value.OtherStruct = TestStruct.FromJson(json.GetProperty("other_struct"), stringRegistry);
+            return value;
+}
+    }
+    public unsafe partial struct Test4Component : IComponent
+    {
+        public TestStruct2 MyStruct;
+        public void Serialize(ISerializer serializer)
+        {
+            MyStruct.Serialize(serializer);
+        }
+    }
+    public partial class Test4ComponentBlueprint : IBlueprintSchema
+    {
+        private Test4Component _test4Component;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _test4Component.MyStruct = TestStruct2.FromJson(json.GetProperty("my_struct"), stringRegistry);
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_test4Component);
+        }
+    }
     public static class UnicornInitializer
     {
         public static void Init()
@@ -99,6 +154,7 @@ namespace Test
             ComponentId<TestComponent>.Initialize(index++);
             ComponentId<Test2Component>.Initialize(index++);
             ComponentId<Test3Component>.Initialize(index++);
+            ComponentId<Test4Component>.Initialize(index++);
             RegisterFactories();
         }
 
@@ -107,6 +163,7 @@ namespace Test
             BlueprintSchemaFactories.AddFactory("test", () => new TestComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("test2", () => new Test2ComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("test3", () => new Test3ComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("test4", () => new Test4ComponentBlueprint());
         }
     }
 }

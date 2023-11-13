@@ -82,7 +82,7 @@ namespace SourceGen
                 _out.AppendLine($@"        }}
         public void ApplyToEntity(Entity entity)
         {{
-            entity.AddComponent({componentFieldName});
+            entity.Add({componentFieldName});
         }}
     }}");
             }
@@ -179,7 +179,38 @@ namespace SourceGen
 
         public void GenerateStruct(TypeDefinition definition)
         {
+            _out.AppendLine($@"    public unsafe partial struct {definition.Name}");
+            _out.AppendLine("    {");
 
+            foreach (FieldDefinition field in definition.Fields)
+            {
+                _out.AppendLine($@"        public {field.GetFieldCS()} {field.Name};");
+            }
+
+            _out.AppendLine($@"        public void Serialize(ISerializer serializer)");
+            _out.AppendLine("        {");
+            foreach (FieldDefinition field in definition.Fields)
+            {
+                if (field.Type == FieldType.UserDefined)
+                {
+                    _out.AppendLine($@"            {field.Name}.Serialize(serializer);");
+                    continue;
+                }
+
+                _out.AppendLine($@"            serializer.Serialize(ref {field.Name});");
+            }
+            _out.AppendLine("        }");
+
+            _out.AppendLine($@"        public static {definition.Name} FromJson(JsonElement json, StringRegistry stringRegistry)
+        {{
+            {definition.Name} value;");
+            foreach (FieldDefinition field in definition.Fields)
+            {
+                _out.AppendLine(GetJsonParsingStatementFor($"            value", "json", field));
+            }
+            _out.AppendLine($@"            return value;
+}}");
+            _out.AppendLine("    }");
         }
 
         public void CreateUnicornInitializer()
@@ -247,10 +278,11 @@ namespace SourceGen
             {
                 case DefinitionType.Enum:
                     return $"{basepath}.{fieldName} = Enum.Parse<{definition.Name}>({getProperty}.GetString());";
+                case DefinitionType.Struct:
+                    return $"{basepath}.{fieldName} = {definition.Name}.FromJson({getProperty}, stringRegistry);";
                 case DefinitionType.Component:
                 case DefinitionType.Asset:
                 case DefinitionType.IdType:
-                case DefinitionType.Struct:
                 default: throw new Exception();
             }
         }

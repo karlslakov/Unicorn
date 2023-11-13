@@ -108,6 +108,9 @@ namespace SourceGen
                     case "enum":
                         ParseEnum();
                         break;
+                    case "struct":
+                        ParseStruct();
+                        break;
                     default:
                         throw new Exception(string.Format("Failed to recognize word {0}", word));
 
@@ -172,6 +175,67 @@ namespace SourceGen
                 Name = name,
                 Fields = fields.ToArray(),
                 Type = DefinitionType.Component,
+                Options = options
+            });
+        }
+
+        public void ParseStruct()
+        {
+            Try(ProgressWhiteSpace(), "Expected struct definition");
+            Try(char.IsLetter(Peek()), "Struct name must start with letter");
+
+            string name = ProgressWord();
+
+            Try(ProgressWhiteSpace(), "Expected struct definition");
+
+            Options options = new Options();
+            if (Peek() == '[')
+            {
+                options.Parse(this);
+                Try(ProgressWhiteSpace(), "Expected struct definition");
+            }
+
+            Try(ProgressSpecific('{'), "Expected struct definition");
+
+            List<FieldDefinition> fields = new List<FieldDefinition>();
+
+            while (ProgressWhiteSpace())
+            {
+                if (Peek() == '}')
+                {
+                    _index++;
+                    break;
+                }
+
+                string type = ProgressWord();
+
+                ProgressWhiteSpace();
+
+                string fieldName = ProgressWord();
+
+                ProgressSpecific(';');
+
+                FieldDefinition definition = new FieldDefinition { Name = fieldName };
+                if (!Enum.TryParse<FieldType>(type, out var fieldType))
+                {
+                    definition.Type = FieldType.UserDefined;
+                    definition.TypeName = type;
+                }
+                else
+                {
+                    Try(fieldType != FieldType.UserDefined, "UserDefined is a reserved keyword");
+
+                    definition.Type = fieldType;
+                }
+
+                fields.Add(definition);
+            }
+
+            _manager.Definitions.Add(name, new TypeDefinition
+            {
+                Name = name,
+                Fields = fields.ToArray(),
+                Type = DefinitionType.Struct,
                 Options = options
             });
         }

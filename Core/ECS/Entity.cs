@@ -11,9 +11,19 @@
             Id = id;
         }
 
-        public void AddComponent<T>(in T item = default) where T : unmanaged, IComponent
+        public void Add<T>(in T item = default) where T : unmanaged, IComponent
         {
             _registry.AddComponent(Id, item);
+        }
+
+        public T Get<T>() where T : unmanaged, IComponent
+        {
+            return _registry.GetComponent<T>(Id);
+        }
+
+        public unsafe T* GetPtr<T>() where T : unmanaged, IComponent
+        {
+            return _registry.GetComponentPtr<T>(Id);
         }
     }
 }

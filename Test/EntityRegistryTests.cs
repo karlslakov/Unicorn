@@ -6,10 +6,6 @@ namespace Test
     [TestClass]
     public class EntityRegistryTests
     {
-        public EntityRegistryTests()
-        {
-            UnicornInitializer.Init();
-        }
 
         [TestMethod]
         public unsafe void TestSimple()

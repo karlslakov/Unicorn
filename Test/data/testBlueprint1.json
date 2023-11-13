@@ -1,0 +1,15 @@
+﻿{
+  "name": "testBlueprint1",
+  "asset_type": "entity_blueprint",
+  "components": {
+    "test4": {
+      "my_struct": {
+        "potato": 4,
+        "other_struct": {
+          "my_value": 12,
+          "my_other_value":  "Stinky"
+        }
+      }
+    }
+  }
+}

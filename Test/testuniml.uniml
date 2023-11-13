@@ -18,3 +18,17 @@ enum TestEnum {
 	Guy;
 	Frog;
 }
+
+struct TestStruct {
+	Int MyValue;
+	TestEnum MyOtherValue;
+}
+
+struct TestStruct2 {
+	Int Potato;
+	TestStruct OtherStruct;
+}
+
+component Test4Component {
+	TestStruct2 MyStruct;
+}
