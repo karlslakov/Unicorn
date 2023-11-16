@@ -15,6 +15,7 @@ namespace Unicorn
     {
         SerializationMode SerializationMode { get; }
 
+        void Serialize(ref ushort value);
         void Serialize(ref int value);
         void Serialize(ref uint value);
         void Serialize(ref long value);
@@ -31,6 +32,11 @@ namespace Unicorn
         public WriteSerializer(BinaryWriter writer)
         {
             _writer = writer;
+        }
+
+        public void Serialize(ref ushort value)
+        {
+            _writer.Write(value);
         }
 
         public void Serialize(ref int value)
@@ -81,6 +87,11 @@ namespace Unicorn
         public ReadSerializer(BinaryReader reader)
         {
             _reader = reader;
+        }
+
+        public void Serialize(ref ushort value)
+        {
+            value = _reader.ReadUInt16();
         }
 
         public void Serialize(ref int value)

@@ -3,8 +3,25 @@
 namespace Unicorn
 {
     [StructLayout(LayoutKind.Explicit, Size = 256)]
-    public struct ComponentSet
+    public struct ComponentSet : ISerializable
     {
+        private static ComponentSet _all;
+        private static bool _initializedAll = false;
+        public unsafe static ComponentSet All {
+            get 
+            {
+                if (!_initializedAll)
+                {
+                    for (int i = 0; i < 4; i++)
+                    {
+                        _all._vals[i] = ulong.MaxValue;
+                    }
+                    _initializedAll = true;
+                }
+                return _all;
+            }
+        }
+
         [FieldOffset(0)]
         private unsafe fixed ulong _vals[4];
 
@@ -94,6 +111,14 @@ namespace Unicorn
             }
             stringbuilder.Append("]");
             return stringbuilder.ToString();
+        }
+
+        public unsafe void Serialize(ISerializer serialzier)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                serialzier.Serialize(ref _vals[i]);
+            }
         }
 
         public static ComponentSet Create<T1>() where T1 : unmanaged, IComponent

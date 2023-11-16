@@ -15,6 +15,11 @@
             return _typeLookup[id];
         }
 
+        public static int GetId(Type type)
+        {
+            return _idLookup[type];
+        }
+
         static ComponentId()
         {
             _idLookup = new Dictionary<Type, int>();

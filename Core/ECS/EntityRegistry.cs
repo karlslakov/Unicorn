@@ -81,9 +81,34 @@ namespace Unicorn
             (_componentSets + entity.Id)->Add<T>();
         }
 
+        public void AddComponent(EntityId entity, int componentId)
+        {
+            ISparseSet pool = _componentPools[componentId];
+            pool.Add(entity.Id);
+            (_componentSets + entity.Id)->Add(componentId);
+        }
+
+        public void SerializeReadComponent(EntityId entity, ISerializer serializer)
+        {
+            Debug.Assert(serializer.SerializationMode == SerializationMode.Read);
+            int componentId = 0;
+            serializer.Serialize(ref componentId);
+
+            if (!HasComponent(entity, componentId))
+            {
+                AddComponent(entity, componentId);
+            }
+            ISparseSet pool = _componentPools[componentId];
+            pool.SerializeMemeber(entity.Id, serializer);
+        }
+
         public bool HasComponent<T>(EntityId entity) where T : unmanaged, IComponent
         {
             return (_componentSets + entity.Id)->Contains<T>();
+        }
+        public bool HasComponent(EntityId entity, int componentId)
+        {
+            return (_componentSets + entity.Id)->Contains(componentId);
         }
 
         public T GetComponent<T>(EntityId entity) where T : unmanaged, IComponent
@@ -102,6 +127,16 @@ namespace Unicorn
 
             SparseSet<T> pool = (SparseSet<T>)_componentPools[ComponentId<T>.Id];
             return pool.GetPtr(entity.Id);
+        }
+
+        public unsafe T* GetOrAddComponent<T>(EntityId entity) where T : unmanaged, IComponent
+        {
+            Debug.Assert(Exists(entity));
+            if (!HasComponent<T>(entity))
+            {
+                AddComponent<T>(entity);
+            }
+            return GetComponentPtr<T>(entity);
         }
 
         public void RemoveComponent<T>(EntityId entity) where T: unmanaged, IComponent

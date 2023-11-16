@@ -25,5 +25,10 @@
         {
             return _registry.GetComponentPtr<T>(Id);
         }
+
+        public unsafe T* GetOrAdd<T>() where T : unmanaged, IComponent
+        {
+            return _registry.GetOrAddComponent<T>(Id);
+        }
     }
 }

@@ -8,10 +8,13 @@ namespace Unicorn
         int Size { get; }
         bool Has(ushort index);
         void Remove(ushort index);
+        void Add(ushort index);
+        void SerializeMemeber(ushort index, ISerializer serializer);
+     
         internal unsafe void _getDensePtr(ushort index, out ushort sparseIndex, out void* data);
         internal void _getSparseIndex(ushort index, out ushort sparseIndex);
     }
-    public unsafe class SparseSet<T> : ISparseSet where T : unmanaged
+    public unsafe class SparseSet<T> : ISparseSet where T : unmanaged, ISerializable
     {
         private const ushort PAGE_BITS = 8;
         private const ushort PAGE_SIZE = 1 << PAGE_BITS;
@@ -102,6 +105,12 @@ namespace Unicorn
             return &_dense[denseIndex].Item;
         }
 
+        public void SerializeMemeber(ushort index, ISerializer serializer)
+        {
+            ushort denseIndex = GetDenseIndex(index);
+            _dense[denseIndex].Item.Serialize(serializer);
+        }
+
         public bool TryGet(ushort index, out T item)
         {
             GetPageIdAndOffset(index, out var pageId, out var offset);
@@ -142,6 +151,11 @@ namespace Unicorn
                 page[offset] = denseIndex;
             }
             _size--;
+        }
+
+        public void Add(ushort index)
+        {
+            Add(index, default);
         }
 
         public void Add(ushort index, T item)

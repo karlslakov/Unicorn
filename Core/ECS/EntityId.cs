@@ -3,7 +3,7 @@
 namespace Unicorn
 {
     [StructLayout(LayoutKind.Explicit)]
-    public struct EntityId
+    public struct EntityId : ISerializable
     {
         [FieldOffset(0)]
         public ushort Id;
@@ -16,6 +16,12 @@ namespace Unicorn
         {
             Id = id;
             Version = version;
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref Id);
+            serializer.Serialize(ref Version);
         }
 
         public bool HasValue()
