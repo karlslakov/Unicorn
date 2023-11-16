@@ -16,6 +16,10 @@ namespace Unicorn
         {
             _entities = new SparseSet<EntityId>(maxEntities);
             _componentSets = (ComponentSet*)Marshal.AllocHGlobal(sizeof(ComponentSet) * maxEntities);
+            for (int i = 0; i < maxEntities; i++)
+            {
+                *(_componentSets + i) = default(ComponentSet);
+            }
 
             _nextEntity = 0;
             _deletedEntities = new Stack<EntityId>();
@@ -94,10 +98,22 @@ namespace Unicorn
             int componentId = 0;
             serializer.Serialize(ref componentId);
 
+
             if (!HasComponent(entity, componentId))
             {
                 AddComponent(entity, componentId);
             }
+
+            ISparseSet pool = _componentPools[componentId];
+            pool.SerializeMemeber(entity.Id, serializer);
+        }
+        public void SerializeWriteComponent(EntityId entity, int componentId, ISerializer serializer)
+        {
+            Debug.Assert(serializer.SerializationMode == SerializationMode.Write);
+            Debug.Assert(HasComponent(entity, componentId));
+
+            serializer.Serialize(ref componentId);
+
             ISparseSet pool = _componentPools[componentId];
             pool.SerializeMemeber(entity.Id, serializer);
         }
@@ -145,7 +161,7 @@ namespace Unicorn
 
             SparseSet<T> pool = (SparseSet<T>)_componentPools[ComponentId<T>.Id];
             pool.Remove(entity.Id);
-            (_componentSets + entity.Id)->Remove(entity.Id);
+            (_componentSets + entity.Id)->Remove(ComponentId<T>.Id);
         }
 
         public int Size<T>() where T : unmanaged, IComponent

@@ -52,7 +52,7 @@ namespace Unicorn
         }
         public unsafe void Remove(int id)
         {
-            _vals[id / 64] &= ~(1UL << id % 64);
+            _vals[id / 64] &= ~(1UL << (id % 64));
         }
 
         public unsafe bool IsEmpty()
@@ -86,7 +86,7 @@ namespace Unicorn
         {
             for (int i = 0; i < 4; i++)
             {
-                if ((_vals[i] & other._vals[i]) != _vals[i])
+                if ((_vals[i] & other._vals[i]) != other._vals[i])
                     return false;
             }
             return true;

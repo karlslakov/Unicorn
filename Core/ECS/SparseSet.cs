@@ -107,6 +107,8 @@ namespace Unicorn
 
         public void SerializeMemeber(ushort index, ISerializer serializer)
         {
+            Debug.Assert(Has(index));
+
             ushort denseIndex = GetDenseIndex(index);
             _dense[denseIndex].Item.Serialize(serializer);
         }
