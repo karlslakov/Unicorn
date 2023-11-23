@@ -14,6 +14,16 @@
             }
         }
 
+        public bool IsSingleton
+        {
+            get
+            {
+                if (!TryGetOption("isSingleton", out var value))
+                    return false;
+                return bool.Parse(value);
+            }
+        }
+
         public Options()
         {
             _options = new Dictionary<string, string>();

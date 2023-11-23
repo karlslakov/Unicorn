@@ -98,7 +98,6 @@ namespace Unicorn
             int componentId = 0;
             serializer.Serialize(ref componentId);
 
-
             if (!HasComponent(entity, componentId))
             {
                 AddComponent(entity, componentId);
@@ -190,6 +189,10 @@ namespace Unicorn
         public View<T1, T2> View<T1, T2>(ComponentSet exclude = default, ComponentSet any = default) where T1 : unmanaged, IComponent where T2 : unmanaged, IComponent
         {
             return new View<T1, T2>(this, exclude, any);
+        }
+        public View<T1, T2, T3> View<T1, T2, T3>(ComponentSet exclude = default, ComponentSet any = default) where T1 : unmanaged, IComponent where T2 : unmanaged, IComponent where T3 : unmanaged, IComponent
+        {
+            return new View<T1, T2, T3>(this, exclude, any);
         }
 
         public void Dispose()
