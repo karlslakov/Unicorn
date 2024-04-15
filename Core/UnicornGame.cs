@@ -78,6 +78,12 @@ namespace Unicorn
             _dependencies.RegisterDependency(system);
         }
 
+        public void Start()
+        {
+            _dependencies.Start();
+            _systems.OnStart();
+        }
+
         public void Tick(Fix64 deltatime)
         {
             _timeService.DeltaTime = deltatime;

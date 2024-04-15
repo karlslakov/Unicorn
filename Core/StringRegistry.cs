@@ -6,6 +6,11 @@
         private Dictionary<StringID, string> _stringLookup;
 
         private StringID _nextId;
+        public StringID NextId
+        {
+            get { return _nextId; }
+        }
+
         public StringRegistry()
         {
             _nextId = default(StringID).Next();

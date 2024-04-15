@@ -16,6 +16,10 @@ namespace Unicorn
     {
         void LateInit();
     }
+    public interface IStartableDependency
+    {
+        void Start();
+    }
     public sealed class DependencyFlag : Attribute { }
     public class DependencyInjector
     {
@@ -80,6 +84,14 @@ namespace Unicorn
             {
                 if (injection is ILateInitializableDependency dep)
                     dep.LateInit();
+            }
+        }
+        public void Start()
+        {
+            foreach (object injection in _injections.Values)
+            {
+                if (injection is IStartableDependency dep)
+                    dep.Start();
             }
         }
 

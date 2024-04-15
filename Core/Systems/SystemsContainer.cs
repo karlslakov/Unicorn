@@ -22,6 +22,14 @@
             }
         }
 
+        public override void OnStart()
+        {
+            foreach (SystemBase system in _systems)
+            {
+                system.OnStart();
+            }
+        }
+
         public override void Tick()
         {
             foreach (SystemBase system in _systems)
