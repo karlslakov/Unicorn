@@ -51,6 +51,19 @@ namespace Test
                 EntityId secondEntity = entityRegistry.CreateEntity();
 
                 Assert.IsFalse(entityRegistry.HasComponent<TestComponent>(secondEntity));
+
+                entityRegistry.GetOrAddComponent<TestComponent>(secondEntity);
+
+                for (int i = 0; i < 20; i++)
+                {
+                    entityRegistry.Destroy(secondEntity);
+                    secondEntity = entityRegistry.CreateEntity();
+                    Assert.IsFalse(entityRegistry.HasComponent<TestComponent>(secondEntity));
+
+                    entityRegistry.GetOrAddComponent<TestComponent>(secondEntity);
+                    Assert.IsTrue(entityRegistry.HasComponent<TestComponent>(secondEntity));
+                }
+
             }
         }
 
