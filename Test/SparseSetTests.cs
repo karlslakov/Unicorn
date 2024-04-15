@@ -7,12 +7,17 @@ namespace Test
     [TestClass]
     public class SparseSetTests
     {
-        private struct TestData
+        private struct TestData : ISerializable
         {
             public int Value;
             public TestData(int value)
             {
                 Value = value;
+            }
+
+            public void Serialize(ISerializer serializer)
+            {
+                serializer.Serialize(ref Value);
             }
         }
 
