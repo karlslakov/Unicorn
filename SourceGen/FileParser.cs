@@ -253,11 +253,19 @@ namespace SourceGen
         public void ParseAsset()
         {
             Try(ProgressWhiteSpace(), "Expected asset name");
-            Try(char.IsLetter(Peek()), "asset name must start with letter");
+
+            Options options = new Options();
+            if (Peek() == '[')
+            {
+                options.Parse(this);
+                Try(ProgressWhiteSpace(), "Expected asset name");
+            }
+
+            Try(char.IsLetter(Peek()), "asset name must start with letter");            
 
             string name = ProgressWord();
             ProgressSpecific(';');
-            _manager.Definitions.Add(name, new TypeDefinition { Fields = null, Name = name, Type = DefinitionType.Asset });
+            _manager.Definitions.Add(name, new TypeDefinition { Fields = null, Name = name, Type = DefinitionType.Asset, Options = options });
         }
 
         public void ParseEnum()

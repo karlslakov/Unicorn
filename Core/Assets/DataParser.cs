@@ -20,7 +20,14 @@ namespace Unicorn
                 asset.AssetNameID = nameID;
                 asset.Parse(jsonElement, stringRegistry);
 
-                assetDatabase.AddAsset(nameID, asset);
+                if (asset.IsSingleton)
+                {
+                    assetDatabase.AddSingleton(asset);
+                }
+                else
+                {
+                    assetDatabase.AddAsset(nameID, asset);
+                }
             }
         }
     }

@@ -48,6 +48,11 @@ namespace Unicorn
 
         public void Initialize()
         {
+            foreach (var singletonAsset in _assetDatabase.GetSingletons())
+            {
+                _dependencies.RegisterDependency(singletonAsset, singletonAsset.GetType());
+            }
+
             _dependencies.Connect();
 
             _dependencies.Init();

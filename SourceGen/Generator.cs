@@ -90,9 +90,18 @@ namespace SourceGen
 
         public void GenerateAsset(TypeDefinition definition)
         {
+            if (definition.Options.TryGetOption("inherits", out string inherit))
+            {
+                _out.AppendLine($@"    public unsafe partial class {definition.Name} : {inherit}
+    {{
+    }}");
+                return;
+            }
+
             _out.AppendLine($@"    public class {definition.Name}AssetBase : IAsset
     {{
         public StringID AssetNameID {{ get; set; }}
+        public bool IsSingleton {{ get {{ return { definition.Options.IsSingleton.ToString().ToLower() }; }} }}
         public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {{
         }}
@@ -280,9 +289,10 @@ namespace SourceGen
                     return $"{basepath}.{fieldName} = Enum.Parse<{definition.Name}>({getProperty}.GetString());";
                 case DefinitionType.Struct:
                     return $"{basepath}.{fieldName} = {definition.Name}.FromJson({getProperty}, stringRegistry);";
+                case DefinitionType.IdType:
+                    return $"{basepath}.{fieldName} = new {definition.Name}({getProperty}.GetUInt32());";
                 case DefinitionType.Component:
                 case DefinitionType.Asset:
-                case DefinitionType.IdType:
                 default: throw new Exception();
             }
         }

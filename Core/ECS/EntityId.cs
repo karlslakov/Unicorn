@@ -52,5 +52,10 @@ namespace Unicorn
         {
             return HashCode.Combine(Id, Version); 
         }
+
+        public override string ToString()
+        {
+            return $"[Entity Id: {Id} Version: {Version}]";
+        }
     }
 }

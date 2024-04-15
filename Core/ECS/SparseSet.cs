@@ -18,7 +18,7 @@ namespace Unicorn
     {
         private const ushort PAGE_BITS = 8;
         private const ushort PAGE_SIZE = 1 << PAGE_BITS;
-        private const ushort PAGE_MASK = 0x000F;        
+        private const ushort PAGE_MASK = 0x00FF;        
 
         public struct Entry
         {
@@ -107,6 +107,8 @@ namespace Unicorn
 
         public void SerializeMemeber(ushort index, ISerializer serializer)
         {
+            Debug.Assert(Has(index));
+
             ushort denseIndex = GetDenseIndex(index);
             _dense[denseIndex].Item.Serialize(serializer);
         }

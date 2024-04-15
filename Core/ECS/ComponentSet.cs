@@ -52,7 +52,7 @@ namespace Unicorn
         }
         public unsafe void Remove(int id)
         {
-            _vals[id / 64] &= ~(1UL << id % 64);
+            _vals[id / 64] &= ~(1UL << (id % 64));
         }
 
         public unsafe bool IsEmpty()
@@ -86,7 +86,7 @@ namespace Unicorn
         {
             for (int i = 0; i < 4; i++)
             {
-                if ((_vals[i] & other._vals[i]) != _vals[i])
+                if ((_vals[i] & other._vals[i]) != other._vals[i])
                     return false;
             }
             return true;
@@ -133,6 +133,15 @@ namespace Unicorn
             ComponentSet set = new ComponentSet();
             set.Add(ComponentId<T1>.Id);
             set.Add(ComponentId<T2>.Id);
+            return set;
+        }
+
+        public static ComponentSet Create<T1, T2, T3>() where T1 : unmanaged, IComponent where T2 : unmanaged, IComponent where T3 : unmanaged, IComponent
+        {
+            ComponentSet set = new ComponentSet();
+            set.Add(ComponentId<T1>.Id);
+            set.Add(ComponentId<T2>.Id);
+            set.Add(ComponentId<T3>.Id);
             return set;
         }
     }
