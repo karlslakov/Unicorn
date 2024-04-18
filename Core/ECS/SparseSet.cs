@@ -35,6 +35,7 @@ namespace Unicorn
         private Dictionary<ushort, IntPtr> _pages;
         private Entry* _dense;
         private ushort _size;
+        private int _maxSize;
 
         public int Size
         {
@@ -46,6 +47,7 @@ namespace Unicorn
             _pages = new Dictionary<ushort, IntPtr>();
             _dense = (Entry*)Marshal.AllocHGlobal(sizeof(Entry) * poolSize);
             _size = 0;
+            _maxSize = poolSize;
         }
 
         unsafe void ISparseSet._getDensePtr(ushort index, out ushort sparseIndex, out void* data)
@@ -59,7 +61,7 @@ namespace Unicorn
             sparseIndex = _dense[index].SparseIndex;
         }
 
-        private static void GetPageIdAndOffset(ushort index, out ushort pageId, out ushort offset)
+        private void GetPageIdAndOffset(ushort index, out ushort pageId, out ushort offset)
         {
             pageId = (ushort)(index >> PAGE_BITS);
             offset = (ushort)(index & PAGE_MASK);
@@ -162,11 +164,16 @@ namespace Unicorn
 
         public void Add(ushort index, T item)
         {
-            _dense[_size] = new Entry(index, item);
             GetPageIdAndOffset(index, out var pageId, out var offset);
             ushort* page = GetPage(pageId);
-            page[offset] = _size;
 
+            if (page[offset] < Size && _dense[page[offset]].SparseIndex == index)
+                return;
+
+            Debug.Assert(_size < _maxSize);
+
+            _dense[_size] = new Entry(index, item);
+            page[offset] = _size;
             _size++;
         }
 

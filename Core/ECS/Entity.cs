@@ -30,5 +30,10 @@
         {
             return _registry.GetOrAddComponent<T>(Id);
         }
+
+        public bool Has<T>() where T : unmanaged, IComponent
+        {
+            return _registry.HasComponent<T>(Id);
+        }
     }
 }

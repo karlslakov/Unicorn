@@ -11,10 +11,12 @@ namespace Unicorn
 
         private ushort _nextEntity;
         private Stack<EntityId> _deletedEntities;
+        private int _maxEntities;
 
         public EntityRegistry(int maxEntities)
         {
             _entities = new SparseSet<EntityId>(maxEntities);
+            _maxEntities = maxEntities;
             _componentSets = (ComponentSet*)Marshal.AllocHGlobal(sizeof(ComponentSet) * maxEntities);
             for (int i = 0; i < maxEntities; i++)
             {
@@ -47,6 +49,8 @@ namespace Unicorn
                 _entities.Add(entityId.Id, entityId);
                 return entityId;
             }
+
+            Debug.Assert(_nextEntity < _maxEntities);
 
             EntityId newId = new EntityId(_nextEntity, 1);
             _nextEntity++;
