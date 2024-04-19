@@ -167,6 +167,15 @@ namespace Unicorn
             (_componentSets + entity.Id)->Remove(ComponentId<T>.Id);
         }
 
+        public void RemoveComponent(EntityId entity, int componentId)
+        {
+            Debug.Assert(Exists(entity));
+
+            ISparseSet pool = _componentPools[componentId];
+            pool.Remove(entity.Id);
+            (_componentSets + entity.Id)->Remove(componentId);
+        }
+
         public int Size<T>() where T : unmanaged, IComponent
         {
             return _componentPools[ComponentId<T>.Id].Size;
