@@ -5,6 +5,11 @@
         private Dictionary<StringID, IAsset> _assets;
         private Dictionary<Type, IAsset> _singletons;
 
+#if DEBUG
+        [DependencyFlag]
+        private StringRegistry _stringRegistry;
+#endif
+
         public AssetDatabase()
         {
             _assets = new Dictionary<StringID, IAsset>();
@@ -23,11 +28,23 @@
 
         public T GetAsset<T>(StringID name) where T : class, IAsset
         {
+#if DEBUG
+            if (!_assets.ContainsKey(name))
+            {
+                throw new Exception($"Missing asset {_stringRegistry.GetString(name)}");
+            }
+#endif
             return _assets[name] as T;
         }
 
         public T GetSingleton<T>() where T : class, IAsset
         {
+#if DEBUG
+            if (!_singletons.ContainsKey(typeof(T)))
+            {
+                throw new Exception($"Missing singleton {typeof(T).Name}");
+            }
+#endif
             return _singletons[typeof(T)] as T;
         }
 

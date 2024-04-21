@@ -22,6 +22,7 @@
         public StringID GetId(string str)
         {
             if (_idLookup.TryGetValue(str, out var value)) return value;
+            if (string.IsNullOrWhiteSpace(str)) throw new Exception();
             _idLookup.Add(str, _nextId);
             _stringLookup.Add(_nextId, str);
             StringID id = _nextId;

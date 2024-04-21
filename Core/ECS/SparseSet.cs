@@ -170,7 +170,11 @@ namespace Unicorn
             if (page[offset] < Size && _dense[page[offset]].SparseIndex == index)
                 return;
 
-            Debug.Assert(_size < _maxSize);
+            if (_size >= _maxSize)
+            {
+                Debug.Fail($"{typeof(T).Name} overflow pool size of {_maxSize}");
+                return;
+            }
 
             _dense[_size] = new Entry(index, item);
             page[offset] = _size;
