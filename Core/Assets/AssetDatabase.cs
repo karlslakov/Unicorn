@@ -16,6 +16,11 @@
             _singletons = new Dictionary<Type, IAsset>();
         }
 
+        public bool HasAsset(StringID name)
+        {
+            return _assets.ContainsKey(name);
+        }
+
         public void AddAsset(StringID name, IAsset asset)
         {
             _assets.Add(name, asset);

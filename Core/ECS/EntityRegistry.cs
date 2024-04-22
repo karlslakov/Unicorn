@@ -34,7 +34,8 @@ namespace Unicorn
                 Type componentType = ComponentId.GetType(i);
                 Type specificType = genericType.MakeGenericType(componentType);
 
-                ISparseSet sparseSet = (ISparseSet)Activator.CreateInstance(specificType, 100);
+                // todo custom initial poolsize and resize when overflow
+                ISparseSet sparseSet = (ISparseSet)Activator.CreateInstance(specificType, 500);
                 _componentPools.Add(sparseSet);
             }
 

@@ -26,6 +26,12 @@ namespace Unicorn
                 }
                 else
                 {
+#if DEBUG
+                    if (assetDatabase.HasAsset(nameID))
+                    {
+                        throw new Exception($"Duplicate asset {stringRegistry.GetString(nameID)}");
+                    }
+#endif
                     assetDatabase.AddAsset(nameID, asset);
                 }
             }
