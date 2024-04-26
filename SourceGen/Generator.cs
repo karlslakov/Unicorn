@@ -268,6 +268,10 @@ namespace SourceGen
                     return $"{basepath}.{field.Name} = {getProperty}.GetInt32();";
                 case FieldType.Fix64:
                     return $"{basepath}.{field.Name} = (Fix64){getProperty}.GetDecimal();";
+                case FieldType.Bool:
+                    return $"{basepath}.{field.Name} = {getProperty}.GetBoolean();";
+                case FieldType.Entity:
+                    return $"{basepath}.{field.Name} = EntityId.None;";
                 case FieldType.UserDefined:
                     if (field.TypeName == "StringID")
                     {

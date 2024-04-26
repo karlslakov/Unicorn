@@ -22,6 +22,8 @@ namespace Unicorn
             }
         }
 
+        public static ComponentSet None => default;
+
         [FieldOffset(0)]
         private unsafe fixed ulong _vals[4];
 

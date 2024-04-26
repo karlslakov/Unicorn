@@ -27,6 +27,8 @@ namespace SourceGen
     {
         Int,
         Fix64,
+        Bool,
+        Entity,
         EnumValue,
         UserDefined
     }
@@ -42,6 +44,8 @@ namespace SourceGen
             {
                 case FieldType.Int: return "int";
                 case FieldType.Fix64: return "Fix64";
+                case FieldType.Bool: return "bool";
+                case FieldType.Entity: return "EntityId";
                 case FieldType.EnumValue: return Name;
                 case FieldType.UserDefined: return TypeName;
             }
