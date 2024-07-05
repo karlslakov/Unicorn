@@ -51,6 +51,53 @@ namespace Unicorn
             return left.Id != right.Id;
         }
     }
+    public partial struct StringSetID : IEquatable<StringSetID>, ISerializable
+    {
+        public static readonly StringSetID None = default;
+        public uint Id;
+        public StringSetID(uint id)
+        {
+            Id = id;
+        }
+        public StringSetID Next()
+        {
+            return new StringSetID(Id + 1);
+        }
+        public bool HasValue()
+        {
+            return Id != 0;
+        }
+        public bool Equals(StringSetID other)
+        {
+            return Id == other.Id;
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj is not StringSetID other) return false;
+            return Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return Id.GetHashCode();
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref Id);
+        }
+
+        public static bool operator ==(StringSetID left, StringSetID right)
+        {
+            return left.Id == right.Id;
+        }
+
+        public static bool operator !=(StringSetID left, StringSetID right)
+        {
+            return left.Id != right.Id;
+        }
+    }
     public class EntityBlueprintAssetBase : IAsset
     {
         public StringID AssetNameID { get; set; }

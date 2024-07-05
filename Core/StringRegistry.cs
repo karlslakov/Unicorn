@@ -1,38 +1,96 @@
-﻿namespace Unicorn
+﻿using System.Text.Json;
+
+namespace Unicorn
 {
     public class StringRegistry
     {
-        private Dictionary<string, StringID> _idLookup;
-        private Dictionary<StringID, string> _stringLookup;
+        private List<string> _strings;
+        private List<HashSet<StringID>> _sets;
 
-        private StringID _nextId;
-        public StringID NextId
-        {
-            get { return _nextId; }
-        }
+        private HashSet<StringID> _scratchpad;
 
         public StringRegistry()
         {
-            _nextId = default(StringID).Next();
-            _idLookup = new Dictionary<string, StringID>();
-            _stringLookup = new Dictionary<StringID, string>();
-        }
+            _strings = new List<string>();
+            _sets = new List<HashSet<StringID>>();
+            _strings.Add("Invalid String");
+            _sets.Add(new HashSet<StringID>());
 
+            _scratchpad = new HashSet<StringID>();
+        }
 
         public StringID GetId(string str)
         {
-            if (_idLookup.TryGetValue(str, out var value)) return value;
-            _idLookup.Add(str, _nextId);
-            _stringLookup.Add(_nextId, str);
-            StringID id = _nextId;
-            _nextId = _nextId.Next();
-            return id;
+            int i;
+            for (i = 0; i < _strings.Count; i++)
+            {
+                if (_strings[i] == str)
+                    return new StringID { Id = (uint)i };
+            }
+            _strings.Add(str);
+            return new StringID { Id = (uint)i };
         }
 
         public string GetString(StringID id)
         {
-            if (_stringLookup.TryGetValue(id, out string value)) return value;
-            throw new Exception(string.Format("Missing id {0}", id));
+            if (id.Id < _strings.Count) return _strings[(int)id.Id];
+            throw new Exception(string.Format("Missing string id {0}", id));
+        }
+
+        public StringSetID GetId(IEnumerable<StringID> strings)
+        {
+            int i;
+            for (i = 0; i < _sets.Count; i++)
+            {
+                if (_sets[i].SetEquals(strings))
+                    return new StringSetID { Id = (uint)i };
+            }
+            _sets.Add(new HashSet<StringID>(strings));
+            return new StringSetID { Id = (uint)i };
+        }
+
+        public StringSetID LoadId(JsonElement element)
+        {
+            return GetId(element.EnumerateArray().Select(x => GetId(x.GetString())));
+        }
+
+        private HashSet<StringID> _getSet(StringSetID id)
+        {
+            if (id.Id < _sets.Count) return _sets[(int)id.Id];
+            throw new Exception(string.Format("Missing set id {0}", id));
+        }
+
+        public bool Contains(StringSetID setId, StringID stringId)
+        {
+            return _getSet(setId).Contains(stringId);
+        }
+
+        public StringSetID Union(StringSetID a, StringSetID b)
+        {
+            var setA = _getSet(a);
+            var setB = _getSet(b);
+
+            if (setA.IsSubsetOf(setB)) return b;
+            if (setB.IsSubsetOf(setA)) return a;
+
+            _scratchpad.UnionWith(setA);
+            _scratchpad.UnionWith(setB);
+            StringSetID id = GetId(_scratchpad);
+            _scratchpad.Clear();
+            return id;
+        }
+
+        public StringSetID Union(StringSetID a, StringID b)
+        {
+            var setA = _getSet(a);
+            if (setA.Contains(b))
+                return a;
+
+            _scratchpad.UnionWith(setA);
+            _scratchpad.Add(b);
+            StringSetID id = GetId(_scratchpad);
+            _scratchpad.Clear();
+            return id;
         }
     }
 }

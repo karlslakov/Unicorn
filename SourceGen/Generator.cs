@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Reflection.Metadata.Ecma335;
+using System.Text;
 
 namespace SourceGen
 {
@@ -276,6 +277,10 @@ namespace SourceGen
                     if (field.TypeName == "StringID")
                     {
                         return $"{basepath}.{field.Name} = stringRegistry.GetId({getProperty}.GetString());";
+                    }
+                    if (field.TypeName == "StringSetID")
+                    {
+                        return $"{basepath}.{field.Name} = stringRegistry.LoadId({getProperty});";
                     }
                     TypeDefinition definition = _manager.Definitions[field.TypeName];
 
