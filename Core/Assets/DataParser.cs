@@ -12,7 +12,7 @@ namespace Unicorn
                 
                 JsonElement jsonElement = jsonDocument.RootElement;
 
-                string name = jsonElement.GetProperty("name").GetString();
+                string name = Path.GetFileNameWithoutExtension(file);// jsonElement.GetProperty("name").GetString();
                 StringID nameID = stringRegistry.GetId(name);
                 string assetType = jsonElement.GetProperty("asset_type").GetString();
 
