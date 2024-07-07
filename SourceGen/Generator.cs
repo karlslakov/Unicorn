@@ -55,7 +55,7 @@ namespace SourceGen
             _out.AppendLine("        {");
             foreach (FieldDefinition field in definition.Fields)
             {
-                if (field.Type == FieldType.UserDefined)
+                if (field.Type == FieldType.UserDefined || field.Type == FieldType.Entity)
                 {
                     _out.AppendLine($@"            {field.Name}.Serialize(serializer);");
                     continue;
