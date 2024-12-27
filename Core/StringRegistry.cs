@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Net.Http.Headers;
+using System.Text.Json;
 
 namespace Unicorn
 {
@@ -65,6 +66,20 @@ namespace Unicorn
             return _getSet(setId).Contains(stringId);
         }
 
+        public bool IsSubset(StringSetID a, StringSetID b)
+        {
+            return _getSet(a).IsSubsetOf(_getSet(b));
+        }
+
+        public bool Intersects(StringSetID a, StringSetID b)
+        {
+            _scratchpad.UnionWith(_getSet(a));
+            _scratchpad.IntersectWith(_getSet(b));
+            bool res = _scratchpad.Count > 0;
+            _scratchpad.Clear();
+            return res;
+        }
+
         public StringSetID Union(StringSetID a, StringSetID b)
         {
             var setA = _getSet(a);
@@ -91,6 +106,12 @@ namespace Unicorn
             StringSetID id = GetId(_scratchpad);
             _scratchpad.Clear();
             return id;
+        }
+
+        public IEnumerable<StringID> GetIds(StringSetID set)
+        {
+            var setA = _getSet(set);
+            return setA;
         }
     }
 }

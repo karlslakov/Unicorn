@@ -1,4 +1,6 @@
-﻿namespace Unicorn
+﻿using Godot;
+
+namespace Unicorn
 {
     public class AssetDatabase
     {
@@ -56,6 +58,18 @@
         public IEnumerable<IAsset> GetSingletons()
         {
             return _singletons.Values;
+        }
+
+        // slow! for loading use only
+        public IEnumerable<T> FindAssetsOfType<T>() where T : IAsset
+        {
+            foreach (var asset in _assets)
+            {
+                if (asset.Value is T asT)
+                {
+                    yield return asT;
+                }
+            }
         }
     }
 }
