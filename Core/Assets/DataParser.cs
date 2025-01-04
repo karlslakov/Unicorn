@@ -4,7 +4,7 @@ namespace Unicorn
 {
     public static class DataParser
     {
-        public static void LoadAll(string root, AssetDatabase assetDatabase, StringRegistry stringRegistry)
+        public static void LoadAll(string root, ILoadtimeDependencyHolder dependencies)
         {
             foreach (var file in Directory.EnumerateFiles(root, "*.json", SearchOption.AllDirectories))
             {
@@ -13,26 +13,26 @@ namespace Unicorn
                 JsonElement jsonElement = jsonDocument.RootElement;
 
                 string name = Path.GetFileNameWithoutExtension(file);// jsonElement.GetProperty("name").GetString();
-                StringID nameID = stringRegistry.GetId(name);
+                AssetID assetID = dependencies.Assets.GetId(name);
                 string assetType = jsonElement.GetProperty("asset_type").GetString();
 
                 IAsset asset = AssetFactories.CreateAsset(assetType);
-                asset.AssetNameID = nameID;
-                asset.Parse(jsonElement, stringRegistry);
+                asset.AssetID = assetID;
+                asset.Parse(jsonElement, dependencies);
 
                 if (asset.IsSingleton)
                 {
-                    assetDatabase.AddSingleton(asset);
+                    dependencies.Assets.AddSingleton(asset);
                 }
                 else
                 {
 #if DEBUG
-                    if (assetDatabase.HasAsset(nameID))
+                    if (dependencies.Assets.HasAsset(assetID))
                     {
-                        throw new Exception($"Duplicate asset {stringRegistry.GetString(nameID)}");
+                        throw new Exception($"Duplicate asset {dependencies.Assets.GetAssetName(assetID)}");
                     }
 #endif
-                    assetDatabase.AddAsset(nameID, asset);
+                    dependencies.Assets.AddAsset(assetID, asset);
                 }
             }
         }

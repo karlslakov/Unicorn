@@ -1,77 +1,76 @@
-﻿using System.Net.Http.Headers;
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace Unicorn
 {
-    public class StringRegistry
+    public class TagRegistry
     {
         private List<string> _strings;
-        private List<HashSet<StringID>> _sets;
+        private List<HashSet<TagID>> _sets;
 
-        private HashSet<StringID> _scratchpad;
+        private HashSet<TagID> _scratchpad;
 
-        public StringRegistry()
+        public TagRegistry()
         {
             _strings = new List<string>();
-            _sets = new List<HashSet<StringID>>();
+            _sets = new List<HashSet<TagID>>();
             _strings.Add("Invalid String");
-            _sets.Add(new HashSet<StringID>());
+            _sets.Add(new HashSet<TagID>());
 
-            _scratchpad = new HashSet<StringID>();
+            _scratchpad = new HashSet<TagID>();
         }
 
-        public StringID GetId(string str)
+        public TagID GetId(string str)
         {
             int i;
             for (i = 0; i < _strings.Count; i++)
             {
                 if (_strings[i] == str)
-                    return new StringID { Id = (uint)i };
+                    return new TagID { Id = (uint)i };
             }
             _strings.Add(str);
-            return new StringID { Id = (uint)i };
+            return new TagID { Id = (uint)i };
         }
 
-        public string GetString(StringID id)
+        public string GetTag(TagID id)
         {
             if (id.Id < _strings.Count) return _strings[(int)id.Id];
             throw new Exception(string.Format("Missing string id {0}", id));
         }
 
-        public StringSetID GetId(IEnumerable<StringID> strings)
+        public TagSetID GetId(IEnumerable<TagID> strings)
         {
             int i;
             for (i = 0; i < _sets.Count; i++)
             {
                 if (_sets[i].SetEquals(strings))
-                    return new StringSetID { Id = (uint)i };
+                    return new TagSetID { Id = (uint)i };
             }
-            _sets.Add(new HashSet<StringID>(strings));
-            return new StringSetID { Id = (uint)i };
+            _sets.Add(new HashSet<TagID>(strings));
+            return new TagSetID { Id = (uint)i };
         }
 
-        public StringSetID LoadId(JsonElement element)
+        public TagSetID LoadId(JsonElement element)
         {
             return GetId(element.EnumerateArray().Select(x => GetId(x.GetString())));
         }
 
-        private HashSet<StringID> _getSet(StringSetID id)
+        private HashSet<TagID> _getSet(TagSetID id)
         {
             if (id.Id < _sets.Count) return _sets[(int)id.Id];
             throw new Exception(string.Format("Missing set id {0}", id));
         }
 
-        public bool Contains(StringSetID setId, StringID stringId)
+        public bool Contains(TagSetID setId, TagID stringId)
         {
             return _getSet(setId).Contains(stringId);
         }
 
-        public bool IsSubset(StringSetID a, StringSetID b)
+        public bool IsSubset(TagSetID a, TagSetID b)
         {
             return _getSet(a).IsSubsetOf(_getSet(b));
         }
 
-        public bool Intersects(StringSetID a, StringSetID b)
+        public bool Intersects(TagSetID a, TagSetID b)
         {
             _scratchpad.UnionWith(_getSet(a));
             _scratchpad.IntersectWith(_getSet(b));
@@ -80,7 +79,7 @@ namespace Unicorn
             return res;
         }
 
-        public StringSetID Union(StringSetID a, StringSetID b)
+        public TagSetID Union(TagSetID a, TagSetID b)
         {
             var setA = _getSet(a);
             var setB = _getSet(b);
@@ -90,12 +89,12 @@ namespace Unicorn
 
             _scratchpad.UnionWith(setA);
             _scratchpad.UnionWith(setB);
-            StringSetID id = GetId(_scratchpad);
+            TagSetID id = GetId(_scratchpad);
             _scratchpad.Clear();
             return id;
         }
 
-        public StringSetID Union(StringSetID a, StringID b)
+        public TagSetID Union(TagSetID a, TagID b)
         {
             var setA = _getSet(a);
             if (setA.Contains(b))
@@ -103,12 +102,12 @@ namespace Unicorn
 
             _scratchpad.UnionWith(setA);
             _scratchpad.Add(b);
-            StringSetID id = GetId(_scratchpad);
+            TagSetID id = GetId(_scratchpad);
             _scratchpad.Clear();
             return id;
         }
 
-        public IEnumerable<StringID> GetIds(StringSetID set)
+        public IEnumerable<TagID> GetIds(TagSetID set)
         {
             var setA = _getSet(set);
             return setA;

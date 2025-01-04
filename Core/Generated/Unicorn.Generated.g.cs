@@ -4,30 +4,30 @@ using System.Text.Json;
 
 namespace Unicorn
 {
-    public partial struct StringID : IEquatable<StringID>, ISerializable
+    public partial struct TagID : IEquatable<TagID>, ISerializable
     {
-        public static readonly StringID None = default;
+        public static readonly TagID None = default;
         public uint Id;
-        public StringID(uint id)
+        public TagID(uint id)
         {
             Id = id;
         }
-        public StringID Next()
+        public TagID Next()
         {
-            return new StringID(Id + 1);
+            return new TagID(Id + 1);
         }
         public bool HasValue()
         {
             return Id != 0;
         }
-        public bool Equals(StringID other)
+        public bool Equals(TagID other)
         {
             return Id == other.Id;
         }
 
         public override bool Equals(object obj)
         {
-            if (obj is not StringID other) return false;
+            if (obj is not TagID other) return false;
             return Equals(other);
         }
 
@@ -41,40 +41,40 @@ namespace Unicorn
             serializer.Serialize(ref Id);
         }
 
-        public static bool operator ==(StringID left, StringID right)
+        public static bool operator ==(TagID left, TagID right)
         {
             return left.Id == right.Id;
         }
 
-        public static bool operator !=(StringID left, StringID right)
+        public static bool operator !=(TagID left, TagID right)
         {
             return left.Id != right.Id;
         }
     }
-    public partial struct StringSetID : IEquatable<StringSetID>, ISerializable
+    public partial struct TagSetID : IEquatable<TagSetID>, ISerializable
     {
-        public static readonly StringSetID None = default;
+        public static readonly TagSetID None = default;
         public uint Id;
-        public StringSetID(uint id)
+        public TagSetID(uint id)
         {
             Id = id;
         }
-        public StringSetID Next()
+        public TagSetID Next()
         {
-            return new StringSetID(Id + 1);
+            return new TagSetID(Id + 1);
         }
         public bool HasValue()
         {
             return Id != 0;
         }
-        public bool Equals(StringSetID other)
+        public bool Equals(TagSetID other)
         {
             return Id == other.Id;
         }
 
         public override bool Equals(object obj)
         {
-            if (obj is not StringSetID other) return false;
+            if (obj is not TagSetID other) return false;
             return Equals(other);
         }
 
@@ -88,21 +88,68 @@ namespace Unicorn
             serializer.Serialize(ref Id);
         }
 
-        public static bool operator ==(StringSetID left, StringSetID right)
+        public static bool operator ==(TagSetID left, TagSetID right)
         {
             return left.Id == right.Id;
         }
 
-        public static bool operator !=(StringSetID left, StringSetID right)
+        public static bool operator !=(TagSetID left, TagSetID right)
+        {
+            return left.Id != right.Id;
+        }
+    }
+    public partial struct AssetID : IEquatable<AssetID>, ISerializable
+    {
+        public static readonly AssetID None = default;
+        public uint Id;
+        public AssetID(uint id)
+        {
+            Id = id;
+        }
+        public AssetID Next()
+        {
+            return new AssetID(Id + 1);
+        }
+        public bool HasValue()
+        {
+            return Id != 0;
+        }
+        public bool Equals(AssetID other)
+        {
+            return Id == other.Id;
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj is not AssetID other) return false;
+            return Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return Id.GetHashCode();
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref Id);
+        }
+
+        public static bool operator ==(AssetID left, AssetID right)
+        {
+            return left.Id == right.Id;
+        }
+
+        public static bool operator !=(AssetID left, AssetID right)
         {
             return left.Id != right.Id;
         }
     }
     public class EntityBlueprintAssetBase : IAsset
     {
-        public StringID AssetNameID { get; set; }
+        public AssetID AssetID { get; set; }
         public bool IsSingleton { get { return false; } }
-        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
         }
     }
@@ -111,10 +158,10 @@ namespace Unicorn
     }
     public unsafe partial struct BlueprintComponent : IComponent
     {
-        public StringID BlueprintName;
+        public AssetID BlueprintID;
         public void Serialize(ISerializer serializer)
         {
-            BlueprintName.Serialize(serializer);
+            BlueprintID.Serialize(serializer);
         }
     }
     public static class UnicornInitializer

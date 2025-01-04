@@ -1,2 +1,3 @@
-﻿idtype StringID;
-idtype StringSetID;
+﻿idtype TagID;
+idtype TagSetID;
+idtype AssetID;

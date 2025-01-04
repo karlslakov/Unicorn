@@ -1,9 +1,10 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Unicorn
 {
-    public interface ISparseSet : IDisposable
+    public interface ISparseSet : IDisposable, ISerializable
     {
         int Size { get; }
         bool Has(ushort index);
@@ -192,6 +193,22 @@ namespace Unicorn
             _pages.Clear();
             _pages = null;
             _size = 0;
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref _size);
+            for (ushort denseIndex = 0; denseIndex < _size; denseIndex++)
+            {
+                serializer.Serialize(ref _dense[denseIndex].SparseIndex);
+                _dense[denseIndex].Item.Serialize(serializer);
+                if (serializer.SerializationMode == SerializationMode.Read)
+                {
+                    GetPageIdAndOffset(_dense[denseIndex].SparseIndex, out var pageId, out var offset);
+                    ushort* page = GetPage(pageId);
+                    page[offset] = denseIndex;
+                }
+            }
         }
     }
 }
