@@ -11,19 +11,33 @@ namespace Unicorn
             _schemas = new List<IBlueprintSchema>();
         }
 
-        public Entity CreateEntity(EntityRegistry registry)
+        public bool TryFindSchema<T>(out T outSchema) where T : IBlueprintSchema
         {
-            EntityId id = registry.CreateEntity();
-            Entity entity = registry.Get(id);
+            foreach (var schema in _schemas)
+            {
+                if (schema is T asT)
+                {
+                    outSchema = asT;
+                    return true;
+                }
+            }
+
+            outSchema = default;
+            return false;
+        }
+
+        public EntityId CreateEntity(IRuntimeDependencyHolder deps)
+        {
+            EntityId entity = deps.Registry.CreateEntity();
             foreach (IBlueprintSchema schema in _schemas)
             {
-                schema.ApplyToEntity(entity);
+                schema.ApplyToEntity(entity, deps);
             }
-            entity.Add(new BlueprintComponent { BlueprintName = AssetNameID });
+            deps.Registry.AddComponent(entity, new BlueprintComponent { BlueprintID = AssetID });
             return entity;
         }
 
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             JsonElement.ObjectEnumerator elements = json.GetProperty("components").EnumerateObject();            
             foreach (JsonProperty property in elements)
@@ -33,7 +47,7 @@ namespace Unicorn
 
                 IBlueprintSchema schema = BlueprintSchemaFactories.GetSchema(name);
 
-                schema.Parse(value, stringRegistry);
+                schema.Parse(value, deps);
                 _schemas.Add(schema);
             }
         }

@@ -12,7 +12,13 @@
 
         public static IAsset CreateAsset(string name)
         {
-            return _factories[name]();
+            if (_factories.TryGetValue(name, out AssetFactory factory))
+            {
+                return factory();
+            }
+
+            throw new Exception($"Found no asset factor for asset {name}");
+            
         }
 
         public static void AddFactory(string name, AssetFactory factory)

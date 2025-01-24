@@ -3,14 +3,14 @@ using System.Runtime.InteropServices;
 
 namespace Unicorn
 {
-    public unsafe class EntityRegistry : IDisposable
+    public unsafe class EntityRegistry : IDisposable, ISerializable
     {
         internal List<ISparseSet> _componentPools;
         private SparseSet<EntityId> _entities;
         internal unsafe ComponentSet* _componentSets;
 
         private ushort _nextEntity;
-        private Stack<EntityId> _deletedEntities;
+        private Queue<EntityId> _deletedEntities;
         private int _maxEntities;
 
         public EntityRegistry(int maxEntities)
@@ -24,7 +24,7 @@ namespace Unicorn
             }
 
             _nextEntity = 0;
-            _deletedEntities = new Stack<EntityId>();
+            _deletedEntities = new Queue<EntityId>();
 
             _componentPools = new List<ISparseSet>(ComponentId.NumComponents);
 
@@ -45,7 +45,7 @@ namespace Unicorn
         {
             if (_deletedEntities.Count > 0)
             {
-                EntityId entityId = _deletedEntities.Pop();
+                EntityId entityId = _deletedEntities.Dequeue();
                 entityId.Version++;
                 _entities.Add(entityId.Id, entityId);
                 return entityId;
@@ -66,11 +66,6 @@ namespace Unicorn
                 Debug.Fail(string.Format("Cannot find entity with id {0}", id));
             }
             return entityId;
-        }
-
-        public Entity Get(EntityId entity)
-        {
-            return new Entity(entity, this);
         }
 
         public bool Exists(EntityId entity)
@@ -129,6 +124,30 @@ namespace Unicorn
         public bool HasComponent(EntityId entity, int componentId)
         {
             return (_componentSets + entity.Id)->Contains(componentId);
+        }
+
+        public bool TryGetComponent<T>(EntityId entity, out T component) where T : unmanaged, IComponent
+        {
+            if (!HasComponent<T>(entity))
+            {
+                component = default;
+                return false;
+            }
+
+            component = GetComponent<T>(entity);
+            return true;
+        }
+
+        public bool TryGetComponentPtr<T>(EntityId entity, out T* component) where T : unmanaged, IComponent
+        {
+            if (!HasComponent<T>(entity))
+            {
+                component = null;
+                return false;
+            }
+
+            component = GetComponentPtr<T>(entity);
+            return true;
         }
 
         public T GetComponent<T>(EntityId entity) where T : unmanaged, IComponent
@@ -193,7 +212,7 @@ namespace Unicorn
 
             _entities.Remove(entity.Id);
             (_componentSets + entity.Id)->Clear();
-            _deletedEntities.Push(entity);
+            _deletedEntities.Enqueue(entity);
         }
 
         public View<T1> View<T1>(ComponentSet exclude = default, ComponentSet any = default) where T1 : unmanaged, IComponent
@@ -222,6 +241,51 @@ namespace Unicorn
             _componentPools = null;
             _deletedEntities.Clear();
             _deletedEntities = null;
+        }
+
+        // max entities, component pools, etc. have to have been set up correctly anyways
+        public void Serialize(ISerializer serializer)
+        {
+            _entities.Serialize(serializer);
+
+            foreach (var pool in _componentPools)
+            {
+                pool.Serialize(serializer);
+            }
+
+            for (int i = 0; i < _entities.Size; i++)
+            {
+                _componentSets[i].Serialize(serializer);
+            }
+
+            serializer.Serialize(ref _nextEntity);
+
+            if (serializer.SerializationMode == SerializationMode.Write)
+            {
+                int size = _deletedEntities.Count;
+                serializer.Serialize(ref size);
+
+                for (int i = 0; i < size; i++)
+                {
+                    EntityId next = _deletedEntities.Dequeue();
+                    next.Serialize(serializer);
+                    _deletedEntities.Enqueue(next);
+                }
+            }
+            else
+            {
+                int size = 0;
+                serializer.Serialize(ref size);
+
+                _deletedEntities.Clear();
+                for (int i = 0; i < size; i++)
+                {
+                    EntityId next = default;
+                    next.Serialize(serializer);
+                    _deletedEntities.Enqueue(next);
+                }
+            }
+
         }
     }
 }

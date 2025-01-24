@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Reflection.Metadata.Ecma335;
+using System.Text;
 
 namespace SourceGen
 {
@@ -54,7 +55,7 @@ namespace SourceGen
             _out.AppendLine("        {");
             foreach (FieldDefinition field in definition.Fields)
             {
-                if (field.Type == FieldType.UserDefined)
+                if (field.Type == FieldType.UserDefined || field.Type == FieldType.Entity)
                 {
                     _out.AppendLine($@"            {field.Name}.Serialize(serializer);");
                     continue;
@@ -69,22 +70,23 @@ namespace SourceGen
             if (definition.Options.HasBlueprint)
             {
                 string componentFieldName = Utils.ToPrivateFieldName(definition.Name);
-                _out.AppendLine($@"    public partial class {definition.Name}Blueprint : IBlueprintSchema
+                _out.AppendLine($@"    public partial class {definition.Name}BlueprintBase : IBlueprintSchema
     {{
-        private {definition.Name} {componentFieldName};
+        protected {definition.Name} {componentFieldName};
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {{");
                 foreach (FieldDefinition field in definition.Fields)
                 {
                     _out.AppendLine(GetJsonParsingStatementFor($"            {componentFieldName}", "json", field));
                 }
                 _out.AppendLine($@"        }}
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {{
-            entity.Add({componentFieldName});
+            deps.Registry.AddComponent(entity, {componentFieldName});
         }}
-    }}");
+    }}
+    public partial class {definition.Name}Blueprint : {definition.Name}BlueprintBase {{ }}");
             }
         }
 
@@ -100,9 +102,9 @@ namespace SourceGen
 
             _out.AppendLine($@"    public class {definition.Name}AssetBase : IAsset
     {{
-        public StringID AssetNameID {{ get; set; }}
+        public AssetID AssetID {{ get; set; }}
         public bool IsSingleton {{ get {{ return { definition.Options.IsSingleton.ToString().ToLower() }; }} }}
-        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {{
         }}
     }}
@@ -210,7 +212,7 @@ namespace SourceGen
             }
             _out.AppendLine("        }");
 
-            _out.AppendLine($@"        public static {definition.Name} FromJson(JsonElement json, StringRegistry stringRegistry)
+            _out.AppendLine($@"        public static {definition.Name} FromJson(JsonElement json, ILoadtimeDependencyHolder deps)
         {{
             {definition.Name} value;");
             foreach (FieldDefinition field in definition.Fields)
@@ -273,9 +275,17 @@ namespace SourceGen
                 case FieldType.Entity:
                     return $"{basepath}.{field.Name} = EntityId.None;";
                 case FieldType.UserDefined:
-                    if (field.TypeName == "StringID")
+                    if (field.TypeName == "TagID")
                     {
-                        return $"{basepath}.{field.Name} = stringRegistry.GetId({getProperty}.GetString());";
+                        return $"{basepath}.{field.Name} = deps.TagRegistry.GetId({getProperty}.GetString());";
+                    }
+                    if (field.TypeName == "TagSetID")
+                    {
+                        return $"{basepath}.{field.Name} = deps.TagRegistry.LoadId({getProperty});";
+                    }
+                    if (field.TypeName == "AssetID")
+                    {
+                        return $"{basepath}.{field.Name} = deps.Assets.GetId({getProperty}.GetString());";
                     }
                     TypeDefinition definition = _manager.Definitions[field.TypeName];
 
@@ -292,7 +302,7 @@ namespace SourceGen
                 case DefinitionType.Enum:
                     return $"{basepath}.{fieldName} = Enum.Parse<{definition.Name}>({getProperty}.GetString());";
                 case DefinitionType.Struct:
-                    return $"{basepath}.{fieldName} = {definition.Name}.FromJson({getProperty}, stringRegistry);";
+                    return $"{basepath}.{fieldName} = {definition.Name}.FromJson({getProperty}, deps);";
                 case DefinitionType.IdType:
                     return $"{basepath}.{fieldName} = new {definition.Name}({getProperty}.GetUInt32());";
                 case DefinitionType.Component:

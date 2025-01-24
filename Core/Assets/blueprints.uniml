@@ -3,5 +3,5 @@
 component BlueprintComponent [
 	hasBlueprint: false;
 ] {
-	StringID BlueprintName;
+	AssetID BlueprintID;
 }

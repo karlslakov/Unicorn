@@ -923,6 +923,19 @@ namespace Unicorn
             return atan;
         }
 
+        public static Fix64 Max(Fix64 a, Fix64 b)
+        {
+            return a > b ? a : b;
+        }
+        public static Fix64 Min(Fix64 a, Fix64 b)
+        {
+            return a < b ? a : b;
+        }
+        public static Fix64 Clamp(Fix64 val, Fix64 min, Fix64 max)
+        {
+            return Min(Max(val, min), max);
+        }
+
 
 
         public static explicit operator Fix64(long value)
@@ -988,6 +1001,12 @@ namespace Unicorn
         {
             decimal asDecimal = (decimal)this;
             return asDecimal.ToString("N1");
+        }
+
+        public string ToCurrencyString()
+        {
+            decimal asDecimal = (decimal)this;
+            return asDecimal >= 0 ? asDecimal.ToString("C2") : "-" + (-asDecimal).ToString("C2");
         }
 
         public string IntOrOneDecimal()

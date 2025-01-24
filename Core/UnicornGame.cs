@@ -6,14 +6,15 @@ namespace Unicorn
     {
         public int MaxEntities;
     }
+    // broken now
     public class UnicornGame
     {
         private static bool _staticInitializersCalled = false;
 
         private EntityRegistry _registry;
-        private DependencyInjector _dependencies;
+        private ServiceContainer _dependencies;
         private SystemsContainer _systems;
-        private StringRegistry _stringRegistry;
+        private TagRegistry _stringRegistry;
         private AssetDatabase _assetDatabase;
         private TimeService _timeService;
 
@@ -34,48 +35,46 @@ namespace Unicorn
             }
 
             _registry = new EntityRegistry(settings.MaxEntities);
-            _dependencies = new DependencyInjector();
+            _dependencies = new ServiceContainer();
             _systems = new SystemsContainer();
-            _stringRegistry = new StringRegistry();
+            _stringRegistry = new TagRegistry();
             _assetDatabase = new AssetDatabase();
             _timeService = new TimeService();
 
-            _dependencies.RegisterDependency(_registry);
-            _dependencies.RegisterDependency(_stringRegistry);
-            _dependencies.RegisterDependency(_assetDatabase);
-            _dependencies.RegisterDependency(_timeService);
+            _dependencies.RegisterService(_registry);
+            _dependencies.RegisterService(_stringRegistry);
+            _dependencies.RegisterService(_assetDatabase);
+            _dependencies.RegisterService(_timeService);
         }
 
         public void Initialize()
         {
             foreach (var singletonAsset in _assetDatabase.GetSingletons())
             {
-                _dependencies.RegisterDependency(singletonAsset, singletonAsset.GetType());
+                _dependencies.RegisterService(singletonAsset, singletonAsset.GetType());
             }
 
-            _dependencies.Connect();
 
             _dependencies.Init();
 
             _systems.Setup();
 
-            _dependencies.LateInit();
         }
 
         public void LoadData(string path)
         {
-            DataParser.LoadAll(path, _assetDatabase, _stringRegistry);
+            //DataParser.LoadAll(path, _assetDatabase, _stringRegistry);
         }
 
         public void RegisterDependency<T>(T dep)
         {
-            _dependencies.RegisterDependency(dep);
+            _dependencies.RegisterService(dep);
         }
 
         public void RegisterSystem<T>(T system) where T : SystemBase
         {
             _systems.RegisterSystem(system);
-            _dependencies.RegisterDependency(system);
+            _dependencies.RegisterService(system);
         }
 
         public void Start()
