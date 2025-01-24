@@ -33,8 +33,10 @@ namespace Unicorn
 
         public string GetAssetName(AssetID id)
         {
-            if (id.Id < _assetNames.Count) return _assetNames[(int)id.Id];
-            throw new Exception(string.Format("Missing asset id {0}", id));
+            if (!HasAsset(id))
+                throw new Exception($"Missing asset for id {id.Id}");
+            
+            return _assetNames[(int)id.Id];
         }
 
 

@@ -126,6 +126,30 @@ namespace Unicorn
             return (_componentSets + entity.Id)->Contains(componentId);
         }
 
+        public bool TryGetComponent<T>(EntityId entity, out T component) where T : unmanaged, IComponent
+        {
+            if (!HasComponent<T>(entity))
+            {
+                component = default;
+                return false;
+            }
+
+            component = GetComponent<T>(entity);
+            return true;
+        }
+
+        public bool TryGetComponentPtr<T>(EntityId entity, out T* component) where T : unmanaged, IComponent
+        {
+            if (!HasComponent<T>(entity))
+            {
+                component = null;
+                return false;
+            }
+
+            component = GetComponentPtr<T>(entity);
+            return true;
+        }
+
         public T GetComponent<T>(EntityId entity) where T : unmanaged, IComponent
         {
             Debug.Assert(Exists(entity));
