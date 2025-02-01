@@ -55,7 +55,7 @@ namespace SourceGen
             _out.AppendLine("        {");
             foreach (FieldDefinition field in definition.Fields)
             {
-                if (field.Type == FieldType.UserDefined || field.Type == FieldType.Entity)
+                if (field.Type == FieldType.UserDefined || field.Type == FieldType.Entity || field.Type == FieldType.TagSet)
                 {
                     _out.AppendLine($@"            {field.Name}.Serialize(serializer);");
                     continue;
@@ -202,7 +202,7 @@ namespace SourceGen
             _out.AppendLine("        {");
             foreach (FieldDefinition field in definition.Fields)
             {
-                if (field.Type == FieldType.UserDefined)
+                if (field.Type == FieldType.UserDefined || field.Type == FieldType.TagSet)
                 {
                     _out.AppendLine($@"            {field.Name}.Serialize(serializer);");
                     continue;
@@ -274,14 +274,12 @@ namespace SourceGen
                     return $"{basepath}.{field.Name} = {getProperty}.GetBoolean();";
                 case FieldType.Entity:
                     return $"{basepath}.{field.Name} = EntityId.None;";
+                case FieldType.TagSet:
+                    return $"{basepath}.{field.Name} = {getProperty}.GetTagSet(deps);";
                 case FieldType.UserDefined:
                     if (field.TypeName == "TagID")
                     {
                         return $"{basepath}.{field.Name} = deps.TagRegistry.GetId({getProperty}.GetString());";
-                    }
-                    if (field.TypeName == "TagSetID")
-                    {
-                        return $"{basepath}.{field.Name} = deps.TagRegistry.LoadId({getProperty});";
                     }
                     if (field.TypeName == "AssetID")
                     {

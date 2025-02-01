@@ -24,6 +24,7 @@
         Bool,
         Entity,
         EnumValue,
+        TagSet,
         UserDefined
     }
     public struct FieldDefinition
@@ -40,6 +41,7 @@
                 case FieldType.Fix64: return "Fix64";
                 case FieldType.Bool: return "bool";
                 case FieldType.Entity: return "EntityId";
+                case FieldType.TagSet: return "TagSet";
                 case FieldType.EnumValue: return Name;
                 case FieldType.UserDefined: return TypeName;
             }

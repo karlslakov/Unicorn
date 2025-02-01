@@ -51,53 +51,6 @@ namespace Unicorn
             return left.Id != right.Id;
         }
     }
-    public partial struct TagSetID : IEquatable<TagSetID>, ISerializable
-    {
-        public static readonly TagSetID None = default;
-        public uint Id;
-        public TagSetID(uint id)
-        {
-            Id = id;
-        }
-        public TagSetID Next()
-        {
-            return new TagSetID(Id + 1);
-        }
-        public bool HasValue()
-        {
-            return Id != 0;
-        }
-        public bool Equals(TagSetID other)
-        {
-            return Id == other.Id;
-        }
-
-        public override bool Equals(object obj)
-        {
-            if (obj is not TagSetID other) return false;
-            return Equals(other);
-        }
-
-        public override int GetHashCode()
-        {
-            return Id.GetHashCode();
-        }
-
-        public void Serialize(ISerializer serializer)
-        {
-            serializer.Serialize(ref Id);
-        }
-
-        public static bool operator ==(TagSetID left, TagSetID right)
-        {
-            return left.Id == right.Id;
-        }
-
-        public static bool operator !=(TagSetID left, TagSetID right)
-        {
-            return left.Id != right.Id;
-        }
-    }
     public partial struct AssetID : IEquatable<AssetID>, ISerializable
     {
         public static readonly AssetID None = default;
