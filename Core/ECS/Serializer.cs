@@ -1,5 +1,4 @@
-﻿using LiteNetLib.Utils;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Unicorn
@@ -28,6 +27,7 @@ namespace Unicorn
     public interface ISerializer
     {
         SerializationMode SerializationMode { get; }
+        int Position { get; }
 
         void Serialize(ref ushort value);
         void Serialize(ref int value);
@@ -39,6 +39,7 @@ namespace Unicorn
         void Serialize(ref string value, int maxLength);
         void Serialize(ref byte value);
         void Serialize(ref Fix64 value);
+
     }
     public class WriteSerializer : ISerializer
     {
@@ -186,6 +187,8 @@ namespace Unicorn
         public SerializationMode SerializationMode { get { return SerializationMode.Read; } }
         protected byte[] _data;
         protected int _position;
+
+        public int Position => _position;
 
         public ReadSerializer()
         {
