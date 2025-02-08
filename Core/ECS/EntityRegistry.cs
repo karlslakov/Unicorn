@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Unicorn
@@ -178,7 +178,7 @@ namespace Unicorn
             return GetComponentPtr<T>(entity);
         }
 
-        public void RemoveComponent<T>(EntityId entity) where T: unmanaged, IComponent
+        public void RemoveComponent<T>(EntityId entity) where T : unmanaged, IComponent
         {
             Debug.Assert(Exists(entity));
 
@@ -253,9 +253,11 @@ namespace Unicorn
                 pool.Serialize(serializer);
             }
 
-            for (int i = 0; i < _entities.Size; i++)
+            var entitiesAsSparse = _entities as ISparseSet;
+            for (ushort i = 0; i < _entities.Size; i++)
             {
-                _componentSets[i].Serialize(serializer);
+                entitiesAsSparse._getSparseIndex(i, out var ind);
+                _componentSets[ind].Serialize(serializer);
             }
 
             serializer.Serialize(ref _nextEntity);
