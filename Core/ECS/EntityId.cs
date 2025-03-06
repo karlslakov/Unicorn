@@ -3,7 +3,7 @@
 namespace Unicorn
 {
     [StructLayout(LayoutKind.Explicit)]
-    public struct EntityId : ISerializable
+    public struct EntityId : ISerializable, IEquatable<EntityId>
     {
         [FieldOffset(0)]
         public ushort Id;
@@ -56,6 +56,11 @@ namespace Unicorn
         public override string ToString()
         {
             return $"[Entity Id: {Id} Version: {Version}]";
+        }
+
+        public bool Equals(EntityId other)
+        {
+            return this == other;
         }
     }
 }
